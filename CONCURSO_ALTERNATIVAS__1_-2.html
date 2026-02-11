@@ -1,0 +1,3643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App de Revisão de Estudos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 200vh;
+            padding: 20px;
+            padding-bottom: 100vh;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            padding-bottom: 80px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            display: none;
+        }
+
+        .history-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .history-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .clear-history-btn {
+            background: #444;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clear-history-btn:hover {
+            background: #333;
+            transform: translateY(-1px);
+        }
+
+        .skip-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .skip-btn:hover {
+            background: #138496;
+            transform: translateY(-1px);
+        }
+
+        .shuffle-btn {
+            background: #6f42c1;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .shuffle-btn:hover {
+            background: #5a32a3;
+            transform: translateY(-1px);
+        }
+
+        .history-items {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 4px;
+            min-height: 80px;
+            overflow-x: auto;
+        }
+
+        .history-item {
+            background: white;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-size: 14px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .history-empty {
+            color: #999;
+            font-style: italic;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .progress {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: #667eea;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: #eff0f2;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            min-height: 200px;
+            position: relative;
+        }
+
+        .question-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .delete-question-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .delete-question-btn:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+
+        .delete-question-btn:active {
+            transform: scale(0.95);
+        }
+
+        .edit-question-btn {
+            background: #ffc107;
+            color: #333;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .edit-question-btn:hover {
+            background: #e0a800;
+            transform: translateY(-1px);
+        }
+
+        .edit-question-btn:active {
+            transform: scale(0.95);
+        }
+
+        .floating-edit-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #ffc107;
+            color: #333;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .floating-edit-btn:hover {
+            background: #e0a800;
+            transform: scale(1.1);
+        }
+
+        .floating-edit-btn:active {
+            transform: scale(0.95);
+        }
+
+        .export-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .export-btn:active {
+            transform: scale(0.95);
+        }
+
+        .import-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .import-btn:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .import-btn:active {
+            transform: scale(0.95);
+        }
+
+        .import-file-input {
+            display: none;
+        }
+
+        .font-control-buttons {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 1000;
+        }
+
+        .font-control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #667eea;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .font-control-btn:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+        }
+
+        .font-control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .question-text {
+            font-size: 15px;
+            line-height: 1.6;
+            text-align: left;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+            white-space: pre-wrap;
+            text-transform: uppercase;
+        }
+
+        .hidden-answer {
+            background: black;
+            color: black;
+            padding: 0;
+            text-decoration: underline;
+            text-decoration-color: black;
+            text-underline-offset: 2px;
+            cursor: default;
+            display: inline;
+            white-space: pre-wrap;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .revealed-answer {
+            background: black;
+            color: white;
+            padding: 0;
+            text-decoration: underline;
+            text-decoration-color: black;
+            text-underline-offset: 2px;
+            cursor: default;
+            display: inline;
+            white-space: pre-wrap;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        /* Estilos para parênteses - sublinhado vermelho */
+        .hidden-paren {
+            background: transparent !important;
+            color: black !important;
+            padding: 0;
+            text-decoration: underline !important;
+            text-decoration-color: red !important;
+            text-decoration-thickness: 2px !important;
+            text-underline-offset: 2px;
+            cursor: default;
+            display: inline;
+            white-space: pre-wrap;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            opacity: 1 !important;
+        }
+
+        .revealed-paren {
+            background: transparent !important;
+            color: black !important;
+            padding: 0;
+            text-decoration: underline !important;
+            text-decoration-color: red !important;
+            text-decoration-thickness: 2px !important;
+            text-underline-offset: 2px;
+            cursor: default;
+            display: inline;
+            white-space: pre-wrap;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            opacity: 1 !important;
+        }
+
+        /* Estilos para ✓ - ESCONDE COMPLETAMENTE na pergunta */
+        .hidden-check {
+            display: none;
+        }
+
+        .revealed-check {
+            background: yellow;
+            color: black;
+            padding: 0;
+            text-decoration: underline;
+            text-decoration-color: yellow;
+            text-underline-offset: 2px;
+            cursor: default;
+            display: inline;
+            white-space: pre-wrap;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        /* Estilos para FONTES - ESCONDE COMPLETAMENTE na pergunta */
+        .hidden-source {
+            display: none;
+        }
+
+        .revealed-source {
+            display: block;
+            white-space: pre-wrap;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .answer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        #answerButtons {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 100%;
+            max-width: 800px;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .emoji-btn {
+            background: white;
+            border: 3px solid #e0e0e0;
+            padding: 15px 30px;
+            font-size: 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .emoji-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .emoji-btn.correct {
+            border-color: #28a745;
+        }
+
+        .emoji-btn.correct:hover {
+            background: #d4edda;
+        }
+
+        .emoji-btn.wrong {
+            border-color: #dc3545;
+        }
+
+        .emoji-btn.wrong:hover {
+            background: #f8d7da;
+        }
+
+        .button-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            z-index: 1000;
+            width: 100%;
+            max-width: 800px;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .restart-btn {
+            background: #764ba2;
+        }
+
+        .restart-btn:hover {
+            background: #643a8a;
+        }
+
+        .counter {
+            text-align: center;
+            color: #666;
+            margin-bottom: 400px;
+            font-size: 16px;
+        }
+
+        .completed {
+            text-align: center;
+        }
+
+        .completed h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .completed p {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .add-question-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: #28a745;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            z-index: 1000;
+        }
+
+        .add-question-btn:hover {
+            background: #218838;
+            transform: scale(1.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-help {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+            text-transform: uppercase;
+        }
+
+        .alternatives-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alternative-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .alternative-item input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #28a745;
+        }
+
+        .alternative-label {
+            font-weight: bold;
+            min-width: 30px;
+            color: #667eea;
+        }
+
+        .alternative-input {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .alternative-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .toggle-alternatives-btn {
+            background: #f8f9fa;
+            color: #667eea;
+            border: 2px solid #e0e0e0;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .toggle-alternatives-btn:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+        }
+
+        .save-question-btn {
+            background: #28a745;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .save-question-btn:hover {
+            background: #218838;
+        }
+
+        .image-upload-section {
+            margin-bottom: 20px;
+        }
+
+        .image-upload-label {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .image-upload-label:hover {
+            background: #e8ebff;
+            border-color: #5568d3;
+        }
+
+        .image-upload-input {
+            display: none;
+        }
+
+        .image-preview {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .remove-image-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .remove-image-btn:hover {
+            background: #c82333;
+        }
+
+        .insert-quotes-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .insert-quotes-btn:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+
+        .insert-quotes-btn:active {
+            transform: scale(0.95);
+        }
+
+        .question-image {
+            margin: 20px 0;
+            text-align: center;
+            width: 100%;
+        }
+
+        .question-image img {
+            max-width: 100%;
+            width: 100%;
+            max-height: 500px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            display: block;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+
+        .alternatives-display {
+            margin-top: 20px;
+            padding: 0;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .alternative-option {
+            padding: 8px 0;
+            color: #555;
+        }
+
+        .alternative-selectable {
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .alternative-selectable:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .alternative-selectable.selected {
+            border: 5px dashed #000000 !important;
+            background: #e8ebff;
+            font-weight: bold;
+            transition: none !important;
+        }
+
+        .alternative-selectable.correct {
+            border: 4px solid #1a1a1a;
+            background: white;
+            font-weight: bold;
+            color: #1a1a1a;
+        }
+
+        .alternative-selectable.wrong {
+            border-color: #dc3545;
+            background: #f8d7da;
+            font-weight: normal;
+        }
+
+        .alternative-selectable.correct-answer {
+            background: #c8e6c9 !important;
+            color: #1b5e20 !important;
+            font-weight: bold;
+            border: 2px solid #e0e0e0 !important;
+        }
+
+        .result-message {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+        }
+
+        .result-correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .result-wrong {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* ESTILOS DO TECLADO VIRTUAL */
+        .virtual-keyboard-container {
+            display: none;
+            background: #f0f2ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 2px solid #667eea;
+            animation: slideDown 0.3s ease;
+        }
+
+        .virtual-keyboard-container.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .keyboard-header {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .keyboard-row {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .key {
+            flex: 1;
+            min-width: 25px;
+            height: 40px;
+            background: linear-gradient(180deg, #f0f0f0 0%, #d4d4d4 100%);
+            border: 1px solid #999;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: all 0.1s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .key:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(180deg, #d4d4d4 0%, #c0c0c0 100%);
+        }
+
+        .key.space {
+            flex: 4;
+        }
+
+        .key.special {
+            background: linear-gradient(180deg, #667eea 0%, #5568d3 100%);
+            color: white;
+            border: 1px solid #5568d3;
+            font-size: 12px;
+        }
+
+        .key.special:active {
+            background: linear-gradient(180deg, #5568d3 0%, #4557bc 100%);
+        }
+
+        .key.shift {
+            flex: 1.3;
+        }
+
+        .key.backspace {
+            flex: 1.3;
+        }
+
+        .shift-active {
+            background: linear-gradient(180deg, #764ba2 0%, #65408a 100%) !important;
+        }
+
+        /* Responsividade para mobile */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .question-card {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 13px;
+                text-align: left;
+            }
+
+            .question-image {
+                margin: 15px 0;
+            }
+
+            .question-image img {
+                max-height: 300px;
+            }
+
+            .alternative-selectable {
+                font-size: 15px;
+                padding: 10px 12px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .key {
+                min-width: 22px;
+                height: 36px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .key {
+                min-width: 20px;
+                height: 32px;
+                font-size: 11px;
+            }
+
+            .keyboard-row {
+                gap: 3px;
+            }
+
+            .keyboard {
+                gap: 4px;
+            }
+        }
+
+        /* Caixa de Boas-Vindas */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .welcome-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            max-width: 500px;
+            animation: welcomeSlideIn 0.5s ease;
+        }
+
+        @keyframes welcomeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .welcome-close-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .welcome-close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Caixa de Boas-Vindas -->
+    <div class="welcome-overlay" id="welcomeOverlay">
+        <div class="welcome-box">
+            <div class="welcome-title">Bem vindo(a) ao concurso!</div>
+            <button class="welcome-close-btn" onclick="closeWelcome()">Começar</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>📚 App de Revisão de Estudos</h1>
+        
+        
+        <div class="history-section">
+            <div class="history-header">
+                <div class="history-title">📊 Histórico</div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="delete-question-btn" onclick="deleteCurrentQuestion()">🗑️ Deletar</button>
+                    <button class="export-btn" onclick="exportBackup()">💾 Exportar</button>
+                    <button class="import-btn" onclick="importBackupModern()">📥 Importar</button>
+                    <input type="file" id="importFileInput" class="import-file-input" accept=".json" onchange="importBackup(event)">
+                    <button class="clear-history-btn" onclick="clearHistory()">Limpar</button>
+                    <button class="skip-btn" onclick="skipQuestions()">Pular +15</button>
+                    <button class="shuffle-btn" onclick="shuffleQuestions()">Aleatório</button>
+                </div>
+            </div>
+            <div class="history-items" id="historyItems">
+                <div class="history-empty">Nenhum resultado ainda</div>
+            </div>
+        </div>
+        
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="counter" id="counter"></div>
+        
+        <div id="sourcesDisplay" style="text-align: center; margin-bottom: 80px;"></div>
+
+        <div class="question-card" id="questionCard"></div>
+    </div>
+
+    <div id="answerButtons"></div>
+
+    <div class="button-container" id="buttonContainer"></div>
+
+    <button class="add-question-btn" onclick="openAddQuestionModal()" title="Adicionar Pergunta">
+        +
+    </button>
+
+    <div class="font-control-buttons">
+        <button class="floating-edit-btn" onclick="editCurrentQuestion()" title="Editar Pergunta">
+            ✏️
+        </button>
+        <button class="font-control-btn" onclick="increaseFontSize()" title="Aumentar Fonte">
+            A+
+        </button>
+        <button class="font-control-btn" onclick="decreaseFontSize()" title="Diminuir Fonte">
+            A-
+        </button>
+    </div>
+
+    <div class="modal" id="addQuestionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">➕ Adicionar Pergunta</div>
+                <button class="close-btn" onclick="closeAddQuestionModal()">×</button>
+            </div>
+
+            <form onsubmit="return false;">
+            <div class="form-group">
+                <label class="form-label">Pergunta</label>
+                <textarea class="form-input form-textarea" id="newQuestionText" placeholder=''></textarea>
+                <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+                    <button class="insert-quotes-btn" onclick="insertQuotesWithEquals()" type="button">
+                        = " "
+                    </button>
+                    <button class="insert-quotes-btn" onclick="insertQuotesOnly()" type="button">
+                         " "
+                    </button>
+                    <button class="insert-quotes-btn" onclick="goToEndOfLineAndSpace()" type="button">
+                        🆗
+                    </button>
+                    <button class="insert-quotes-btn" onclick="insertSingleQuote()" type="button">
+                        "
+                    </button>
+                    <button class="insert-quotes-btn" onclick="wrapCurrentWordWithQuotes()" type="button">
+                        "palavra"
+                    </button>
+                    <button class="insert-quotes-btn" onclick="saveNewQuestion()" type="button">
+                        SAVE 💽
+                    </button>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+                    <button class="insert-quotes-btn" onclick="toggleVirtualKeyboard()" type="button" id="toggleKeyboardBtn">
+                        ⌨️ Abrir Teclado
+                    </button>
+                </div>
+
+                <!-- TECLADO VIRTUAL (ESCONDIDO) -->
+                <div id="virtualKeyboardContainer" class="virtual-keyboard-container">
+                    <div class="keyboard-header">⌨️ Teclado Virtual</div>
+                    <div class="keyboard">
+                        <!-- Linha 1 -->
+                        <div class="keyboard-row">
+                            <div class="key" data-key="1">1</div>
+                            <div class="key" data-key="2">2</div>
+                            <div class="key" data-key="3">3</div>
+                            <div class="key" data-key="4">4</div>
+                            <div class="key" data-key="5">5</div>
+                            <div class="key" data-key="6">6</div>
+                            <div class="key" data-key="7">7</div>
+                            <div class="key" data-key="8">8</div>
+                            <div class="key" data-key="9">9</div>
+                            <div class="key" data-key="0">0</div>
+                        </div>
+                        
+                        <!-- Linha 2 -->
+                        <div class="keyboard-row">
+                            <div class="key" data-key="q">Q</div>
+                            <div class="key" data-key="w">W</div>
+                            <div class="key" data-key="e">E</div>
+                            <div class="key" data-key="r">R</div>
+                            <div class="key" data-key="t">T</div>
+                            <div class="key" data-key="y">Y</div>
+                            <div class="key" data-key="u">U</div>
+                            <div class="key" data-key="i">I</div>
+                            <div class="key" data-key="o">O</div>
+                            <div class="key" data-key="p">P</div>
+                        </div>
+                        
+                        <!-- Linha 3 -->
+                        <div class="keyboard-row">
+                            <div class="key" data-key="a">A</div>
+                            <div class="key" data-key="s">S</div>
+                            <div class="key" data-key="d">D</div>
+                            <div class="key" data-key="f">F</div>
+                            <div class="key" data-key="g">G</div>
+                            <div class="key" data-key="h">H</div>
+                            <div class="key" data-key="j">J</div>
+                            <div class="key" data-key="k">K</div>
+                            <div class="key" data-key="l">L</div>
+                        </div>
+                        
+                        <!-- Linha 4 -->
+                        <div class="keyboard-row">
+                            <div class="key special shift" id="shiftKey">⬆</div>
+                            <div class="key" data-key="z">Z</div>
+                            <div class="key" data-key="x">X</div>
+                            <div class="key" data-key="c">C</div>
+                            <div class="key" data-key="v">V</div>
+                            <div class="key" data-key="b">B</div>
+                            <div class="key" data-key="n">N</div>
+                            <div class="key" data-key="m">M</div>
+                            <div class="key special backspace" id="backspaceKey">⌫</div>
+                        </div>
+                        
+                        <!-- Linha 5 -->
+                        <div class="keyboard-row">
+                            <div class="key" data-key=",">,</div>
+                            <div class="key" data-key=".">.</div>
+                            <div class="key" data-key="?">?</div>
+                            <div class="key" data-key="!">!</div>
+                            <div class="key space" data-key=" ">Espaço</div>
+                            <div class="key" data-key='"'>"</div>
+                            <div class="key special" id="enterKey">↵</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group image-upload-section">
+                <label class="form-label">Imagem da Pergunta</label>
+                <label for="imageUpload" class="image-upload-label">
+                    📷 Upload
+                </label>
+                <input type="file" id="imageUpload" class="image-upload-input" accept="image/*" onchange="handleImageUpload(event)">
+                <div id="imagePreview" class="image-preview"></div>
+            </div>
+
+            <div class="form-group image-upload-section">
+                <label class="form-label">Imagem da Resposta</label>
+                <label for="answerImageUpload" class="image-upload-label">
+                    📷 Upload
+                </label>
+                <input type="file" id="answerImageUpload" class="image-upload-input" accept="image/*" onchange="handleAnswerImageUpload(event)">
+                <div id="answerImagePreview" class="image-preview"></div>
+            </div>
+
+            <div class="form-group">
+                <button type="button" class="toggle-alternatives-btn" onclick="toggleAlternatives()">
+                    <span id="toggleAlternativesText">+ Adicionar Alternativas (A, B, C, D)</span>
+                </button>
+            </div>
+
+            <div class="alternatives-section" id="alternativesSection" style="display: none;">
+                <div class="alternative-item">
+                    <input type="radio" name="correctAnswer" value="A" id="radioA">
+                    <span class="alternative-label">A)</span>
+                    <input type="text" class="alternative-input" id="altA" placeholder="Alternativa A" onkeydown="if(event.key === 'Enter') event.preventDefault();">
+                </div>
+                <div class="alternative-item">
+                    <input type="radio" name="correctAnswer" value="B" id="radioB">
+                    <span class="alternative-label">B)</span>
+                    <input type="text" class="alternative-input" id="altB" placeholder="Alternativa B" onkeydown="if(event.key === 'Enter') event.preventDefault();">
+                </div>
+                <div class="alternative-item">
+                    <input type="radio" name="correctAnswer" value="C" id="radioC">
+                    <span class="alternative-label">C)</span>
+                    <input type="text" class="alternative-input" id="altC" placeholder="Alternativa C" onkeydown="if(event.key === 'Enter') event.preventDefault();">
+                </div>
+                <div class="alternative-item">
+                    <input type="radio" name="correctAnswer" value="D" id="radioD">
+                    <span class="alternative-label">D)</span>
+                    <input type="text" class="alternative-input" id="altD" placeholder="Alternativa D" onkeydown="if(event.key === 'Enter') event.preventDefault();">
+                </div>
+                <div style="margin-top: 10px; font-size: 13px; color: #666; font-style: italic;">
+                    ⭕ Marque a bolinha da alternativa correta
+                </div>
+            </div>
+            </form>
+
+            <button type="button" class="save-question-btn" onclick="saveNewQuestion()">
+                Salvar Pergunta
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Função para fechar a caixa de boas-vindas
+        function closeWelcome() {
+            const welcomeOverlay = document.getElementById('welcomeOverlay');
+            welcomeOverlay.style.display = 'none';
+        }
+
+        // Suas perguntas - coloque as respostas entre aspas
+        let questions = [
+            'O que significa sistema no contexto do Sistema Financeiro Nacional?\n\nA) Um conjunto de órgãos públicos com sede física\nB) Um prédio responsável pelas finanças do país\nC) Algo que existe somente no meio eletrônico, em meio aos computadores [CORRETA]\nD) Uma instituição financeira específica\n\nFONTES: 🟨 ✓ algo que existe somente no meio de computadores ✓',
+            'O que é o Sistema Financeiro Nacional?\n\nA) Um órgão físico ligado ao Ministério da Economia\nB) Algo que existe no meio eletrônico e que cuida das finanças do país como um todo [CORRETA]\nC) Apenas o conjunto de bancos públicos\nD) Um sistema exclusivo do Banco Central\n\nFONTES: 🟨 ✓ algo que existe no meio eletrônico e que cuida das finanças do país como um todo ✓',
+            'O Sistema Financeiro Nacional é um órgão físico?\n\nA) Sim, com sede em Brasília\nB) Sim, localizado no Banco Central\nC) Não, é apenas um conceito teórico\nD) Não, não existe um prédio chamado Sistema Financeiro Nacional [CORRETA]\n\nFONTES: 🟨 ✓ não existe um prédio chamado Sistema Financeiro Nacional ✓',
+            'Quais são as duas funções do Sistema Financeiro Nacional?\n\nA) Fiscalização e arrecadação\nB) Crédito e câmbio\nC) Intermediação Financeira e Prestação de Serviços de Gerenciamento de Recursos [CORRETA]\nD) Emissão de moeda e controle monetário\n\nFONTES: 🟨 ✓ ele tem duas funções, Intermediação Financeira e Prestação de Serviços de Gerenciamento de Recursos ✓',
+            'O que é um Agente Superavitário?\n\nA) Pessoa que depende de crédito\nB) Pessoa que gasta mais do que recebe\nC) Pessoa que gasta menos do que recebe e tem dinheiro sobrando [CORRETA]\nD) Pessoa que não utiliza o sistema bancário\n\nFONTES: 🟨 ✓ gasta menos do que recebe, então ela tem dinheiro sobrando ✓',
+            'Por que o nome Agente Superavitário é usado?\n\nA) Porque investe em bancos\nB) Porque apresenta superávit, arrecada mais do que gasta [CORRETA]\nC) Porque não usa crédito\nD) Porque trabalha no sistema financeiro\n\nFONTES: 🟨 ✓ ela gasta menos do que ela recebe ✓',
+            'O que é um Agente Deficitário?\n\nA) Pessoa que investe regularmente\nB) Pessoa que poupa dinheiro\nC) Pessoa que gasta mais do que recebe [CORRETA]\nD) Pessoa sem renda\n\nFONTES: 🟨 ✓ a pessoa gasta mais do que ela tem ✓',
+            'Como o Agente Deficitário consegue gastar mais do que arrecada?\n\nA) Apenas com poupança\nB) Por meio de crédito, como cartão de crédito e empréstimos [CORRETA]\nC) Por investimentos\nD) Apenas com salário variável\n\nFONTES: 🟨 ✓ faz isso principalmente por meio de crédito, cartão de crédito, empréstimo pessoal ✓',
+            'Qual instituição faz a intermediação entre o Agente Superavitário e o Deficitário?\n\nA) Governo\nB) Bolsa de Valores\nC) Banco [CORRETA]\nD) Receita Federal\n\nFONTES: 🟨 ✓ aqui no meio vai existir um banco ✓',
+            'O que significa AIF?\n\nA) Autoridade de Intermediação Financeira\nB) Agência Internacional Financeira\nC) Associação de Investidores\nD) Instituição Financeira [CORRETA]\n\nFONTES: 🟨 ✓ sempre que eu falo AIF, eu tô falando de bancos ✓',
+            'O que o banco faz na intermediação financeira?\n\nA) Apenas guarda dinheiro\nB) Apenas cobra tarifas\nC) Pega o dinheiro de quem sobra e empresta para quem precisa [CORRETA]\nD) Apenas controla o crédito\n\nFONTES: 🟨 ✓ pega o dinheiro dessa pessoa e empresta pra essa outra pessoa ✓',
+            'O banco paga algo ao Agente Superavitário? Se sim, o que é?\n\nA) Não paga nada\nB) Paga apenas tarifas\nC) Sim, uma taxa administrativa\nD) Sim, uma taxa de juros [CORRETA]\n\nFONTES: 🟨 ✓ o banco paga pra essa pessoa uma determinada taxa de juros ✓',
+            'Quais são os 3 lugares onde o Agente Superavitário pode guardar o dinheiro no banco?\n\nA) Ações, fundos e títulos públicos\nB) Seguro, previdência e consórcio\nC) CDB, poupança e conta corrente [CORRETA]\nD) Apenas poupança e CDB\n\nFONTES: 🟨 ✓ CDB, poupança, conta corrente ✓',
+            'Conta corrente rende algum valor?\n\nA) Sim, conforme a Selic\nB) Sim, com taxa fixa\nC) Não, não tem rendimento [CORRETA]\nD) Depende do banco\n\nFONTES: 🟨 ✓ não vai ter rendimento nenhum na conta corrente ✓',
+            'Do que depende o rendimento da poupança?\n\nA) Do câmbio\nB) Da inflação\nC) Do PIB\nD) Da taxa Selic [CORRETA]\n\nFONTES: 🟨 ✓ o rendimento da poupança depende da Selic ✓',
+            'O que é a taxa Selic?\n\nA) Taxa de inflação anual\nB) Taxa básica de juros da economia [CORRETA]\nC) Taxa cobrada pelos bancos\nD) Taxa internacional\n\nFONTES: 🟨 ✓ Selic é a taxa básica de juros da economia ✓',
+            'Quanto a poupança rende quando a Selic está acima de 8,5% ao ano?\n\nA) 70% da Selic\nB) 1% ao mês\nC) 0,5% ao mês mais a taxa referencial [CORRETA]\nD) Apenas a taxa referencial\n\nFONTES: 🟨 ✓ rende 0,5% ao mês mais a taxa referencial ✓',
+            'O que é spread bancário?\n\nA) O lucro total do banco\nB) A taxa básica de juros\nC) A diferença entre a taxa de captação e a taxa de aplicação [CORRETA]\nD) Um imposto bancário\n\nFONTES: 🟨 ✓ diferença entre a taxa de captação e a taxa de aplicação ✓',
+            'Spread significa o quê?\n\nA) Juros\nB) Lucro\nC) Diferença [CORRETA]\nD) Rendimento\n\nFONTES: 🟨 ✓ spread significa diferença ✓',
+            'Spread bancário é o lucro do banco?\n\nA) Sim\nB) Não [CORRETA]\nC) Parcialmente\nD) Apenas em bancos públicos\n\nFONTES: 🟨 ✓ spread bancário não é o lucro do banco ✓',
+            'Qual é a segunda função do Sistema Financeiro Nacional?\n\nA) Intermediação financeira\nB) Fiscalização\nC) Prestação de serviços de gerenciamento de recursos [CORRETA]\nD) Emissão de moeda\n\nFONTES: 🟨 ✓ segunda função chamada de prestação de serviços de gerenciamento de recursos ✓',
+            'O que significa a prestação de serviços de gerenciamento de recursos?\n\nA) Controle do crédito\nB) Empréstimos bancários\nC) Facilidades disponíveis ao cidadão por conta da existência dos bancos [CORRETA]\nD) Fiscalização financeira\n\nFONTES: 🟨 ✓ facilidades que estão dispostas aos cidadãos graças à atuação dos bancos ✓',
+            'Cite 4 facilidades que existem por causa dos bancos.\n\nA) Apenas empréstimos\nB) Apenas investimentos\nC) Pagar tributos, guardar ativos, cartão de crédito e cheque, seguro [CORRETA]\nD) Seguro, ações, debêntures e consórcios\n\nFONTES: 🟨 ✓ pagar tributos, guardar ativos, cartões de crédito, cheque, seguro ✓',
+            'O que são órgãos normativos no Sistema Financeiro Nacional?\n\nA) Órgãos que executam operações\nB) Órgãos que fiscalizam bancos\nC) Órgãos que ditam normas e regras [CORRETA]\nD) Órgãos que emprestam recursos\n\nFONTES: 🟨 ✓ órgão normativo dita as normas ✓',
+            'Órgão normativo executa ações?\n\nA) Sim\nB) Não, apenas dita normas [CORRETA]\nC) Apenas em casos especiais\nD) Somente com autorização do Banco Central\n\nFONTES: 🟨 ✓ não é um órgão executivo ✓',
+            'Qual é o órgão máximo do Sistema Financeiro Nacional?\n\nA) Banco Central\nB) CVM\nC) Conselho Monetário Nacional [CORRETA]\nD) SUSEP\n\nFONTES: 🟨 ✓ Conselho Monetário Nacional é o órgão máximo ✓',
+            'Quem executa e supervisiona no Sistema Financeiro Nacional?\n\nA) Órgãos normativos\nB) Bancos privados\nC) Órgãos executores ou supervisores [CORRETA]\nD) Apenas o CMN\n\nFONTES: 🟨 ✓ executores ou supervisores ✓',
+            'Qual órgão supervisiona bancos e instituições financeiras?\n\nA) CVM\nB) SUSEP\nC) PREVIC\nD) Banco Central [CORRETA]\n\nFONTES: 🟨 ✓ Banco Central supervisiona bancos ✓',
+            'O que a SUSEP fiscaliza?\n\nA) Bancos e cooperativas\nB) Corretoras\nC) Seguradoras, resseguradoras, entidades abertas de previdência complementar e sociedades de capitalização [CORRETA]\nD) Entidades fechadas de previdência\n\nFONTES: 🟨 ✓ fiscaliza seguradoras, resseguradoras, entidades abertas de previdência complementar e sociedades de capitalização ✓',
+            'O que a PREVIC fiscaliza?\n\nA) Bancos comerciais\nB) Corretoras\nC) Seguradoras\nD) Entidades fechadas de previdência complementar [CORRETA]\n\nFONTES: 🟨 ✓ fiscaliza entidades fechadas de previdência complementar ✓'
+        ];
+
+        let currentQuestion = 0;
+        let showingAnswer = false;
+        let questionHistories = {}; // Histórico por pergunta
+        let selectedAlternative = null; // Alternativa selecionada pelo usuário
+        let hasAlternativesMode = false; // Se a pergunta atual tem alternativas
+        let uploadedImageBase64 = null; // Imagem da pergunta em base64
+        let uploadedAnswerImageBase64 = null; // Imagem da resposta em base64
+        let currentFontSize = 15; // Tamanho inicial da fonte em pixels
+        let shiftActive = false; // Estado do shift no teclado virtual
+        let cachedQuestionParts = null; // Cache das partes da pergunta (incluindo alternativas embaralhadas)
+        
+        // Funções para controlar o tamanho da fonte
+        function increaseFontSize() {
+            currentFontSize += 1;
+            updateQuestionFontSize();
+        }
+        
+        function decreaseFontSize() {
+            if (currentFontSize > 8) { // Limite mínimo de 8px
+                currentFontSize -= 1;
+                updateQuestionFontSize();
+            }
+        }
+        
+        function updateQuestionFontSize() {
+            const questionElements = document.querySelectorAll('.question-text');
+            questionElements.forEach(element => {
+                element.style.fontSize = currentFontSize + 'px';
+            });
+        }
+        
+        // Sistema de repetição espaçada
+        let questionQueue = []; // Fila de perguntas a serem feitas
+        let reviewQueue = []; // Fila de perguntas para revisar (erradas)
+        let answeredQuestions = new Set(); // Perguntas já respondidas corretamente
+        let questionsAnsweredSinceReview = 0; // Contador de perguntas desde última revisão
+
+        // Função loadHistory removida - histórico fica apenas na memória
+        function loadHistory() {
+            // Inicializa histórico vazio para cada pergunta
+            questions.forEach((_, index) => {
+                if (!questionHistories[index]) {
+                    questionHistories[index] = [];
+                }
+            });
+        }
+
+        // Função saveHistory removida - histórico não é mais salvo automaticamente
+        function saveHistory() {
+            // Histórico fica apenas na memória
+            // Use exportar backup para salvar permanentemente
+        }
+
+        // Inicializar fila de perguntas em ordem aleatória
+        function initializeQuestionQueue() {
+            questionQueue = [];
+            reviewQueue = [];
+            answeredQuestions = new Set();
+            questionsAnsweredSinceReview = 0;
+            
+            // Cria array com índices de todas as perguntas NA ORDEM
+            const indices = questions.map((_, index) => index);
+            
+            // NÃO embaralha - mantém a ordem original para estudo sequencial
+            questionQueue = indices;
+        }
+
+        // Pegar próxima pergunta da fila
+        function getNextQuestion() {
+            // Se tem perguntas para revisar e já passou tempo suficiente (5+ perguntas)
+            if (reviewQueue.length > 0 && questionsAnsweredSinceReview >= 5) {
+                questionsAnsweredSinceReview = 0;
+                return reviewQueue.shift(); // Remove e retorna primeira da fila de revisão
+            }
+            
+            // Se não tem mais perguntas novas mas tem para revisar
+            if (questionQueue.length === 0 && reviewQueue.length > 0) {
+                questionsAnsweredSinceReview = 0;
+                return reviewQueue.shift();
+            }
+            
+            // Senão, pega da fila normal
+            if (questionQueue.length > 0) {
+                return questionQueue.shift();
+            }
+            
+            // Se não tem mais nenhuma, acabou
+            return null;
+        }
+
+        // Processar resposta do usuário
+        function processAnswer(isCorrect) {
+            if (!isCorrect) {
+                // Se errou, adiciona à fila de revisão (no final)
+                reviewQueue.push(currentQuestion);
+                questionsAnsweredSinceReview++;
+            } else {
+                // Se acertou, marca como respondida e incrementa contador
+                answeredQuestions.add(currentQuestion);
+                questionsAnsweredSinceReview++;
+            }
+        }
+
+        // Verificar se terminou todas as perguntas
+        function hasFinishedAllQuestions() {
+            // Terminou quando TODAS as perguntas foram acertadas pelo menos uma vez
+            // E não tem mais nada nas filas
+            return answeredQuestions.size === questions.length && 
+                   questionQueue.length === 0 && 
+                   reviewQueue.length === 0;
+        }
+
+        // Atualizar exibição do histórico da pergunta atual
+        function updateHistoryDisplay() {
+            const historyItems = document.getElementById('historyItems');
+
+            const currentHistory = questionHistories[currentQuestion] || [];
+            
+            // Pega apenas os últimos 10 resultados
+            const last10 = currentHistory.slice(-10);
+
+            if (last10.length === 0) {
+                historyItems.innerHTML = '<div class="history-empty">Nenhum resultado ainda para esta pergunta</div>';
+            } else {
+                historyItems.innerHTML = last10.map(item => 
+                    `<div class="history-item">${item}</div>`
+                ).join('');
+            }
+        }
+
+        // Selecionar alternativa
+        function selectAlternative(index) {
+            if (showingAnswer) return; // Não permite selecionar depois de revelar
+            
+            selectedAlternative = index;
+            
+            // Atualiza visual das alternativas
+            document.querySelectorAll('.alternative-selectable').forEach((alt, i) => {
+                if (i === index) {
+                    alt.classList.add('selected');
+                } else {
+                    alt.classList.remove('selected');
+                }
+            });
+        }
+
+        // Adicionar resultado ao histórico da pergunta atual
+        function addToHistory(emoji) {
+            if (!questionHistories[currentQuestion]) {
+                questionHistories[currentQuestion] = [];
+            }
+            questionHistories[currentQuestion].push(emoji);
+            
+            // Processa no sistema de repetição espaçada
+            const isCorrect = emoji === '✅';
+            processAnswer(isCorrect);
+            
+            saveHistory();
+            updateHistoryDisplay();
+            nextQuestion();
+        }
+
+        // Limpar histórico da pergunta atual
+        function clearHistory() {
+            if (confirm('Tem certeza que deseja limpar o histórico desta pergunta?')) {
+                questionHistories[currentQuestion] = [];
+                saveHistory();
+                updateHistoryDisplay();
+            }
+        }
+
+        // Limpar todo o histórico
+        function clearAllHistory() {
+            if (confirm('Tem certeza que deseja limpar TODO o histórico de TODAS as perguntas?')) {
+                questions.forEach((_, index) => {
+                    questionHistories[index] = [];
+                });
+                // localStorage removido - histórico limpo apenas da memória
+                updateHistoryDisplay();
+            }
+        }
+
+        // Função para pular 15 perguntas
+        function skipQuestions() {
+            if (questions.length === 0) {
+                alert('Não há perguntas disponíveis!');
+                return;
+            }
+
+            const questionAtual = currentQuestion;
+
+            // Pula 14 perguntas da fila (pois a próxima já conta como +1)
+            for (let i = 0; i < 14; i++) {
+                if (questionQueue.length > 0) {
+                    questionQueue.shift(); // Remove a primeira pergunta da fila
+                }
+            }
+
+            // Se a fila ficou vazia, reinicializa
+            if (questionQueue.length === 0) {
+                initializeQuestionQueue();
+            }
+
+            // Pega a próxima pergunta (essa será a 15ª)
+            currentQuestion = getNextQuestion();
+            if (currentQuestion === null) {
+                currentQuestion = 0;
+            }
+
+            // Reseta o estado
+            showingAnswer = false;
+            selectedAlternative = null;
+            hasAlternativesMode = false;
+            cachedQuestionParts = null;
+
+            displayQuestion();
+            
+            alert(`Puladas 15 perguntas!\n\nDa pergunta ${questionAtual + 1} para a pergunta ${currentQuestion + 1}`);
+        }
+
+        // Função para embaralhar as perguntas aleatoriamente
+        function shuffleQuestions() {
+            if (questions.length === 0) {
+                alert('Não há perguntas disponíveis!');
+                return;
+            }
+
+            if (!confirm('Deseja embaralhar a ordem das perguntas?\n\nIsso criará uma sequência aleatória de perguntas.')) {
+                return;
+            }
+
+            // Embaralha a fila de perguntas usando o algoritmo Fisher-Yates
+            function shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            // Cria uma nova fila embaralhada
+            const allQuestions = Array.from({ length: questions.length }, (_, i) => i);
+            questionQueue = shuffleArray(allQuestions);
+
+            // Pega a primeira pergunta da nova ordem
+            currentQuestion = questionQueue.shift();
+
+            // Reseta o estado
+            showingAnswer = false;
+            selectedAlternative = null;
+            hasAlternativesMode = false;
+            cachedQuestionParts = null;
+
+            displayQuestion();
+            
+            alert('Perguntas embaralhadas! Nova ordem aleatória criada.');
+        }
+
+        function parseQuestion(questionText) {
+            // Função para escapar HTML
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            // Extrai imagens se houver
+            let imageData = null;
+            let answerImageData = null;
+            let cleanText = questionText;
+            
+            // Extrai imagem da resposta primeiro
+            if (questionText.includes('[ANSWER_IMAGE]')) {
+                const answerImageSplit = questionText.split('[ANSWER_IMAGE]');
+                cleanText = answerImageSplit[0];
+                answerImageData = answerImageSplit[1];
+            }
+            
+            // Extrai imagem da pergunta
+            if (cleanText.includes('[IMAGE]')) {
+                const imageSplit = cleanText.split('[IMAGE]');
+                cleanText = imageSplit[0];
+                imageData = imageSplit[1];
+            }
+
+            // Separa a pergunta das alternativas
+            const lines = cleanText.split('\n');
+            
+            // Separa linhas de pergunta e linhas de alternativas
+            const questionLines = [];
+            const alternativeLines = [];
+            
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                // Se começa com A), B), C) ou D), é alternativa
+                if (trimmed && /^[A-D]\)/.test(trimmed)) {
+                    alternativeLines.push(line);
+                } else {
+                    // Caso contrário, faz parte da pergunta
+                    questionLines.push(line);
+                }
+            });
+            
+            // Junta todas as linhas da pergunta
+            const mainQuestion = questionLines.join('\n');
+
+            // Verifica se tem alternativas (formato A), B), C), D))
+            const hasAlternatives = alternativeLines.length > 0;
+
+            if (hasAlternatives) {
+                // Modo alternativas - PROCESSA ASPAS E PARÊNTESES
+                let parts = [];
+                let currentText = mainQuestion;
+                let currentIndex = 0;
+                
+                console.log('🔍 PROCESSANDO TEXTO:', currentText);
+                
+                // Primeiro, separa FONTES se existir
+                let sourcesText = '';
+                const fontesIndex = currentText.indexOf('\n\nFONTES:');
+                if (fontesIndex !== -1) {
+                    sourcesText = currentText.substring(fontesIndex);
+                    currentText = currentText.substring(0, fontesIndex);
+                }
+                
+                // Processa alternando entre aspas e parênteses
+                while (currentIndex < currentText.length) {
+                    // Procura próxima aspas, parêntese ou ✓
+                    const nextQuote = currentText.indexOf('"', currentIndex);
+                    const nextParen = currentText.indexOf('(', currentIndex);
+                    const nextCheck = currentText.indexOf('✓', currentIndex);
+                    
+                    console.log('Posições - Quote:', nextQuote, 'Paren:', nextParen, 'Check:', nextCheck, 'Index:', currentIndex);
+                    
+                    let nextMatch = -1;
+                    let matchType = null;
+                    
+                    // Determina qual vem primeiro
+                    if (nextQuote !== -1 && (nextParen === -1 || nextQuote < nextParen) && (nextCheck === -1 || nextQuote < nextCheck)) {
+                        nextMatch = nextQuote;
+                        matchType = 'quote';
+                    } else if (nextParen !== -1 && (nextCheck === -1 || nextParen < nextCheck)) {
+                        nextMatch = nextParen;
+                        matchType = 'paren';
+                    } else if (nextCheck !== -1) {
+                        nextMatch = nextCheck;
+                        matchType = 'check';
+                    }
+                    
+                    console.log('Match escolhido:', matchType, 'na posição', nextMatch);
+                    
+                    if (nextMatch === -1) {
+                        // Não tem mais marcadores, adiciona resto como texto
+                        if (currentIndex < currentText.length) {
+                            parts.push({
+                                type: 'text',
+                                content: currentText.substring(currentIndex)
+                            });
+                        }
+                        break;
+                    }
+                    
+                    // Adiciona texto antes do marcador
+                    if (nextMatch > currentIndex) {
+                        parts.push({
+                            type: 'text',
+                            content: currentText.substring(currentIndex, nextMatch)
+                        });
+                    }
+                    
+                    // Processa o marcador
+                    if (matchType === 'quote') {
+                        // Procura fechamento das aspas
+                        const closeQuote = currentText.indexOf('"', nextMatch + 1);
+                        if (closeQuote !== -1) {
+                            const content = currentText.substring(nextMatch + 1, closeQuote);
+                            
+                            // Se tem vírgulas, separa
+                            if (content.includes(',')) {
+                                const answerParts = content.split(/(\s*,\s*)/);
+                                answerParts.forEach((part) => {
+                                    if (part.match(/\s*,\s*/)) {
+                                        parts.push({ type: 'text', content: part });
+                                    } else if (part.length > 0) {
+                                        parts.push({ type: 'answer', content: part });
+                                    }
+                                });
+                            } else {
+                                parts.push({ type: 'answer', content: content });
+                            }
+                            currentIndex = closeQuote + 1;
+                        } else {
+                            // Aspas não fechadas, adiciona como texto
+                            parts.push({ type: 'text', content: '"' });
+                            currentIndex = nextMatch + 1;
+                        }
+                    } else if (matchType === 'paren') {
+                        // Procura fechamento dos parênteses
+                        const closeParen = currentText.indexOf(')', nextMatch + 1);
+                        if (closeParen !== -1) {
+                            const content = currentText.substring(nextMatch + 1, closeParen);
+                            
+                            // Se tem vírgulas, separa
+                            if (content.includes(',')) {
+                                const parenParts = content.split(/(\s*,\s*)/);
+                                parenParts.forEach((part) => {
+                                    if (part.match(/\s*,\s*/)) {
+                                        parts.push({ type: 'text', content: part });
+                                    } else if (part.length > 0) {
+                                        parts.push({ type: 'paren', content: part });
+                                    }
+                                });
+                            } else {
+                                parts.push({ type: 'paren', content: content });
+                            }
+                            currentIndex = closeParen + 1;
+                        } else {
+                            // Parênteses não fechados, adiciona como texto
+                            parts.push({ type: 'text', content: '(' });
+                            currentIndex = nextMatch + 1;
+                        }
+                    } else if (matchType === 'check') {
+                        // Procura fechamento do ✓
+                        const closeCheck = currentText.indexOf('✓', nextMatch + 1);
+                        if (closeCheck !== -1) {
+                            const content = currentText.substring(nextMatch + 1, closeCheck);
+                            
+                            // Se tem vírgulas, separa
+                            if (content.includes(',')) {
+                                const checkParts = content.split(/(\s*,\s*)/);
+                                checkParts.forEach((part) => {
+                                    if (part.match(/\s*,\s*/)) {
+                                        parts.push({ type: 'text', content: part });
+                                    } else if (part.length > 0) {
+                                        parts.push({ type: 'check', content: part });
+                                    }
+                                });
+                            } else {
+                                parts.push({ type: 'check', content: content });
+                            }
+                            currentIndex = closeCheck + 1;
+                        } else {
+                            // ✓ não fechado, adiciona como texto
+                            parts.push({ type: 'text', content: '✓' });
+                            currentIndex = nextMatch + 1;
+                        }
+                    }
+                }
+                
+                // Se não tinha nenhum marcador, adiciona tudo como texto
+                if (parts.length === 0) {
+                    parts.push({
+                        type: 'text',
+                        content: mainQuestion
+                    });
+                }
+                
+                // Adiciona FONTES como tipo especial (será escondido na pergunta)
+                if (sourcesText) {
+                    parts.push({
+                        type: 'source',
+                        content: sourcesText
+                    });
+                }
+
+                // Adiciona imagem da pergunta se houver
+                if (imageData) {
+                    parts.push({
+                        type: 'image',
+                        content: imageData
+                    });
+                }
+
+                // Processa alternativas e identifica a correta
+                // IMPORTANTE: Remove a letra original (A), B), C), D)) do texto
+                const alternatives = alternativeLines.map(line => {
+                    const isCorrect = line.includes('[CORRETA]');
+                    const cleanLine = line.replace('[CORRETA]', '').trim();
+                    // Remove a letra e o parêntese do início (ex: "A) Paris" -> "Paris")
+                    const textOnly = cleanLine.replace(/^[A-D]\)\s*/, '');
+                    return {
+                        text: textOnly,  // Texto SEM a letra
+                        isCorrect: isCorrect
+                    };
+                });
+
+                // Embaralha as alternativas aleatoriamente
+                // Usa o algoritmo Fisher-Yates para embaralhamento
+                for (let i = alternatives.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [alternatives[i], alternatives[j]] = [alternatives[j], alternatives[i]];
+                }
+                
+                // REATRIBUI as letras baseado na NOVA ordem após embaralhamento
+                const letters = ['A', 'B', 'C', 'D'];
+                const reorderedAlternatives = alternatives.map((alt, index) => {
+                    const newLetter = letters[index];
+                    return {
+                        text: `${newLetter}) ${alt.text}`,  // Adiciona a NOVA letra
+                        isCorrect: alt.isCorrect
+                    };
+                });
+
+                parts.push({
+                    type: 'alternatives',
+                    content: reorderedAlternatives
+                });
+
+                // Adiciona imagem da resposta se houver, senão repete imagem da pergunta
+                if (answerImageData) {
+                    parts.push({
+                        type: 'answer_image',
+                        content: answerImageData
+                    });
+                } else if (imageData) {
+                    parts.push({
+                        type: 'answer_image',
+                        content: imageData
+                    });
+                }
+
+                return parts;
+            } else {
+                // Modo sem alternativas - processa aspas E parênteses
+                let parts = [];
+                let currentText = mainQuestion;
+                let currentIndex = 0;
+                
+                // Primeiro, separa FONTES se existir
+                let sourcesText = '';
+                const fontesIndex = currentText.indexOf('\n\nFONTES:');
+                if (fontesIndex !== -1) {
+                    sourcesText = currentText.substring(fontesIndex);
+                    currentText = currentText.substring(0, fontesIndex);
+                }
+                
+                // Processa alternando entre aspas e parênteses
+                while (currentIndex < currentText.length) {
+                    // Procura próxima aspas, parêntese ou ✓
+                    const nextQuote = currentText.indexOf('"', currentIndex);
+                    const nextParen = currentText.indexOf('(', currentIndex);
+                    const nextCheck = currentText.indexOf('✓', currentIndex);
+                    
+                    let nextMatch = -1;
+                    let matchType = null;
+                    
+                    // Determina qual vem primeiro
+                    if (nextQuote !== -1 && (nextParen === -1 || nextQuote < nextParen) && (nextCheck === -1 || nextQuote < nextCheck)) {
+                        nextMatch = nextQuote;
+                        matchType = 'quote';
+                    } else if (nextParen !== -1 && (nextCheck === -1 || nextParen < nextCheck)) {
+                        nextMatch = nextParen;
+                        matchType = 'paren';
+                    } else if (nextCheck !== -1) {
+                        nextMatch = nextCheck;
+                        matchType = 'check';
+                    }
+                    
+                    if (nextMatch === -1) {
+                        // Não tem mais marcadores, adiciona resto como texto
+                        if (currentIndex < currentText.length) {
+                            parts.push({
+                                type: 'text',
+                                content: currentText.substring(currentIndex)
+                            });
+                        }
+                        break;
+                    }
+                    
+                    // Adiciona texto antes do marcador
+                    if (nextMatch > currentIndex) {
+                        parts.push({
+                            type: 'text',
+                            content: currentText.substring(currentIndex, nextMatch)
+                        });
+                    }
+                    
+                    // Processa o marcador
+                    if (matchType === 'quote') {
+                        // Procura fechamento das aspas
+                        const closeQuote = currentText.indexOf('"', nextMatch + 1);
+                        if (closeQuote !== -1) {
+                            const content = currentText.substring(nextMatch + 1, closeQuote);
+                            
+                            // Se tem vírgulas, separa
+                            if (content.includes(',')) {
+                                const answerParts = content.split(/(\s*,\s*)/);
+                                answerParts.forEach((part) => {
+                                    if (part.match(/\s*,\s*/)) {
+                                        parts.push({ type: 'text', content: part });
+                                    } else if (part.length > 0) {
+                                        parts.push({ type: 'answer', content: part });
+                                    }
+                                });
+                            } else {
+                                parts.push({ type: 'answer', content: content });
+                            }
+                            currentIndex = closeQuote + 1;
+                        } else {
+                            // Aspas não fechadas, adiciona como texto
+                            parts.push({ type: 'text', content: '"' });
+                            currentIndex = nextMatch + 1;
+                        }
+                    } else if (matchType === 'paren') {
+                        // Procura fechamento dos parênteses
+                        const closeParen = currentText.indexOf(')', nextMatch + 1);
+                        if (closeParen !== -1) {
+                            const content = currentText.substring(nextMatch + 1, closeParen);
+                            
+                            // Se tem vírgulas, separa
+                            if (content.includes(',')) {
+                                const parenParts = content.split(/(\s*,\s*)/);
+                                parenParts.forEach((part) => {
+                                    if (part.match(/\s*,\s*/)) {
+                                        parts.push({ type: 'text', content: part });
+                                    } else if (part.length > 0) {
+                                        parts.push({ type: 'paren', content: part });
+                                    }
+                                });
+                            } else {
+                                parts.push({ type: 'paren', content: content });
+                            }
+                            currentIndex = closeParen + 1;
+                        } else {
+                            // Parênteses não fechados, adiciona como texto
+                            parts.push({ type: 'text', content: '(' });
+                            currentIndex = nextMatch + 1;
+                        }
+                    } else if (matchType === 'check') {
+                        // Procura fechamento do ✓
+                        const closeCheck = currentText.indexOf('✓', nextMatch + 1);
+                        if (closeCheck !== -1) {
+                            const content = currentText.substring(nextMatch + 1, closeCheck);
+                            
+                            // Se tem vírgulas, separa
+                            if (content.includes(',')) {
+                                const checkParts = content.split(/(\s*,\s*)/);
+                                checkParts.forEach((part) => {
+                                    if (part.match(/\s*,\s*/)) {
+                                        parts.push({ type: 'text', content: part });
+                                    } else if (part.length > 0) {
+                                        parts.push({ type: 'check', content: part });
+                                    }
+                                });
+                            } else {
+                                parts.push({ type: 'check', content: content });
+                            }
+                            currentIndex = closeCheck + 1;
+                        } else {
+                            // ✓ não fechado, adiciona como texto
+                            parts.push({ type: 'text', content: '✓' });
+                            currentIndex = nextMatch + 1;
+                        }
+                    }
+                }
+
+                // Adiciona FONTES como tipo especial (será escondido na pergunta)
+                if (sourcesText) {
+                    parts.push({
+                        type: 'source',
+                        content: sourcesText
+                    });
+                }
+
+                // Adiciona imagem da pergunta se houver (após a pergunta)
+                if (imageData) {
+                    parts.push({
+                        type: 'image',
+                        content: imageData
+                    });
+                }
+
+                // Adiciona imagem da resposta se houver, senão repete imagem da pergunta
+                if (answerImageData) {
+                    parts.push({
+                        type: 'answer_image',
+                        content: answerImageData
+                    });
+                } else if (imageData) {
+                    parts.push({
+                        type: 'answer_image',
+                        content: imageData
+                    });
+                }
+
+                return parts;
+            }
+        }
+
+        function displayQuestion() {
+            const questionCard = document.getElementById('questionCard');
+            const counter = document.getElementById('counter');
+            const buttonContainer = document.getElementById('buttonContainer');
+            const answerButtons = document.getElementById('answerButtons');
+            const progressBar = document.getElementById('progressBar');
+
+            // Verifica se há perguntas
+            if (questions.length === 0) {
+                counter.textContent = 'Nenhuma pergunta';
+                progressBar.style.width = '0%';
+                questionCard.innerHTML = `
+                    <div class="completed">
+                        <h2>📝 Sem Perguntas</h2>
+                    </div>
+                `;
+                answerButtons.innerHTML = '';
+                buttonContainer.innerHTML = '';
+                return;
+            }
+
+            // Verifica se terminou todas as perguntas
+            if (hasFinishedAllQuestions()) {
+                // Calcula estatísticas gerais
+                let totalCorrect = 0;
+                let totalWrong = 0;
+                
+                Object.values(questionHistories).forEach(history => {
+                    totalCorrect += history.filter(item => item === '✅').length;
+                    totalWrong += history.filter(item => item === '❌').length;
+                });
+                
+                const total = totalCorrect + totalWrong;
+                const percentage = total > 0 ? Math.round((totalCorrect / total) * 100) : 0;
+                
+                questionCard.innerHTML = `
+                    <div class="completed">
+                        <h2>🎉 Parabéns!</h2>
+                        <p>Você completou todas as questões!</p>
+                        <p style="font-size: 24px; margin-top: 20px;">
+                            Aproveitamento geral: ${percentage}%
+                        </p>
+                        <p style="font-size: 16px; color: #666; margin-top: 10px;">
+                            Total: ${totalCorrect} acertos e ${totalWrong} erros
+                        </p>
+                    </div>
+                `;
+                answerButtons.innerHTML = '';
+                buttonContainer.innerHTML = `
+                    <button class="restart-btn" onclick="restart()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                            <path d="M21 3v5h-5"/>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+                            <path d="M3 21v-5h5"/>
+                        </svg>
+                        Recomeçar
+                    </button>
+                `;
+                progressBar.style.width = '100%';
+                return;
+            }
+
+            // Calcula progresso baseado em quantas perguntas únicas já foram acertadas
+            const totalAnswered = answeredQuestions.size;
+            const progress = (totalAnswered / questions.length) * 100;
+            progressBar.style.width = progress + '%';
+
+            // Atualiza contador mostrando progresso
+            const totalPendingQuestions = questionQueue.length + reviewQueue.length;
+            counter.textContent = `Dominadas: ${totalAnswered}/${questions.length} | Fila: ${totalPendingQuestions} | Revisão: ${reviewQueue.length}`;
+
+            // Atualiza o histórico para a pergunta atual
+            updateHistoryDisplay();
+
+            if (currentQuestion >= questions.length) {
+                // Fim das questões - calcula estatísticas gerais
+                let totalCorrect = 0;
+                let totalWrong = 0;
+                
+                Object.values(questionHistories).forEach(history => {
+                    totalCorrect += history.filter(item => item === '✅').length;
+                    totalWrong += history.filter(item => item === '❌').length;
+                });
+                
+                const total = totalCorrect + totalWrong;
+                const percentage = total > 0 ? Math.round((totalCorrect / total) * 100) : 0;
+                
+                questionCard.innerHTML = `
+                    <div class="completed">
+                        <h2>🎉 Parabéns!</h2>
+                        <p>Você completou todas as questões!</p>
+                        <p style="font-size: 24px; margin-top: 20px;">
+                            Aproveitamento geral: ${percentage}%
+                        </p>
+                        <p style="font-size: 16px; color: #666; margin-top: 10px;">
+                            Total: ${totalCorrect} acertos e ${totalWrong} erros
+                        </p>
+                    </div>
+                `;
+                answerButtons.innerHTML = '';
+                buttonContainer.innerHTML = `
+                    <button class="restart-btn" onclick="restart()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                            <path d="M21 3v5h-5"/>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+                            <path d="M3 21v-5h5"/>
+                        </svg>
+                        Recomeçar
+                    </button>
+                `;
+                progressBar.style.width = '100%';
+                return;
+            }
+
+            // Se não está mostrando resposta ainda (primeira vez que vê a pergunta), 
+            // faz o parse e guarda no cache
+            // Se já está mostrando resposta, usa o cache para manter a mesma ordem
+            let parts;
+            if (!showingAnswer || cachedQuestionParts === null) {
+                parts = parseQuestion(questions[currentQuestion]);
+                cachedQuestionParts = parts; // Guarda no cache
+            } else {
+                parts = cachedQuestionParts; // Usa o cache
+            }
+            
+            // Verifica se tem alternativas
+            hasAlternativesMode = parts.some(part => part.type === 'alternatives');
+            
+            // Separa as partes por tipo
+            let textParts = [];
+            let imagePart = null;
+            let answerImagePart = null;
+            let alternativesPart = null;
+            let correctIndex = -1;
+            
+            parts.forEach(part => {
+                if (part.type === 'text' || part.type === 'answer' || part.type === 'paren' || part.type === 'check' || part.type === 'source') {
+                    textParts.push(part);
+                } else if (part.type === 'image') {
+                    imagePart = part;
+                } else if (part.type === 'answer_image') {
+                    answerImagePart = part;
+                } else if (part.type === 'alternatives') {
+                    alternativesPart = part;
+                }
+            });
+            
+            // Monta HTML sempre na ordem: texto -> imagem -> alternativas -> FONTES no final
+            let html = '<div class="question-text">';
+            let sourcesHtml = ''; // Armazena o HTML das FONTES para colocar no final
+            
+            // 1. TEXTO DA PERGUNTA (sem as FONTES)
+            textParts.forEach(part => {
+                console.log('Renderizando parte:', part.type, '=', part.content);
+                if (part.type === 'text') {
+                    html += part.content;
+                } else if (part.type === 'answer') {
+                    const className = showingAnswer ? 'revealed-answer' : 'hidden-answer';
+                    html += `<span class="${className}">${part.content}</span>`;
+                } else if (part.type === 'paren') {
+                    console.log('🔴 RENDERIZANDO PARÊNTESE:', part.content);
+                    const className = showingAnswer ? 'revealed-paren' : 'hidden-paren';
+                    const escapedContent = part.content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    html += `<span class="${className}">${escapedContent}</span>`;
+                    console.log('🔴 HTML gerado:', `<span class="${className}">${escapedContent}</span>`);
+                } else if (part.type === 'check') {
+                    console.log('✅ RENDERIZANDO CHECK:', part.content);
+                    const className = showingAnswer ? 'revealed-check' : 'hidden-check';
+                    const escapedContent = part.content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    html += `<span class="${className}">${escapedContent}</span>`;
+                    console.log('✅ HTML gerado:', `<span class="${className}">${escapedContent}</span>`);
+                } else if (part.type === 'source') {
+                    // FONTES serão renderizadas no FINAL - guarda em sourcesHtml
+                    console.log('📚 GUARDANDO FONTE para renderizar no final:', part.content);
+                    const className = showingAnswer ? 'revealed-source' : 'hidden-source';
+                    
+                    if (showingAnswer) {
+                        // Quando mostra resposta, processa os ✓ dentro do FONTES
+                        let processedContent = part.content;
+                        let result = '';
+                        let lastIndex = 0;
+                        
+                        // Procura todos os pares de ✓
+                        while (true) {
+                            const startCheck = processedContent.indexOf('✓', lastIndex);
+                            if (startCheck === -1) {
+                                // Não tem mais ✓, adiciona o resto
+                                result += processedContent.substring(lastIndex).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                break;
+                            }
+                            
+                            const endCheck = processedContent.indexOf('✓', startCheck + 1);
+                            if (endCheck === -1) {
+                                // ✓ não fechado, adiciona o resto como texto normal
+                                result += processedContent.substring(lastIndex).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                break;
+                            }
+                            
+                            // Adiciona texto antes do ✓
+                            result += processedContent.substring(lastIndex, startCheck).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                            
+                            // Adiciona o conteúdo entre ✓✓ com classe revealed-check
+                            const checkContent = processedContent.substring(startCheck + 1, endCheck);
+                            const escapedCheckContent = checkContent.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                            result += `<span class="revealed-check">${escapedCheckContent}</span>`;
+                            
+                            lastIndex = endCheck + 1;
+                        }
+                        
+                        sourcesHtml += `<span class="${className}">${result}</span>`;
+                    } else {
+                        // Na pergunta, esconde tudo
+                        const escapedContent = part.content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                        sourcesHtml += `<span class="${className}">${escapedContent}</span>`;
+                    }
+                    
+                    console.log('📚 HTML da fonte guardado');
+                }
+            });
+            
+            html += '</div>';
+            
+            // 2. IMAGEM (se houver)
+            if (imagePart) {
+                html += '<div class="question-image"><img src="' + imagePart.content + '" alt="Imagem da questão"></div>';
+            }
+            
+            // 3. ALTERNATIVAS (se houver)
+            if (alternativesPart) {
+                // Encontra qual é a correta
+                alternativesPart.content.forEach((alt, index) => {
+                    if (alt.isCorrect) correctIndex = index;
+                });
+                
+                html += '<div class="alternatives-display">';
+                
+                alternativesPart.content.forEach((alt, index) => {
+                    let className = 'alternative-selectable';
+                    let displayText = alt.text;
+                    
+                    if (showingAnswer) {
+                        // Mantém o pontilhado na alternativa que o usuário selecionou
+                        if (selectedAlternative === index) {
+                            className += ' selected';
+                        }
+                        
+                        // Mostra qual era a correta
+                        if (alt.isCorrect) {
+                            className += ' correct';
+                            // Adiciona estilo verde claro sempre que mostrar a resposta
+                            className += ' correct-answer';
+                        }
+                        // Mostra qual o usuário escolheu (se errou) com fundo vermelho
+                        if (selectedAlternative === index && !alt.isCorrect) {
+                            className += ' wrong';
+                        }
+                    } else {
+                        // Modo seleção
+                        if (selectedAlternative === index) {
+                            className += ' selected';
+                        }
+                    }
+                    
+                    html += `<div class="${className}" onclick="selectAlternative(${index})">${displayText}</div>`;
+                });
+                
+                html += '</div>';
+                
+                // Feedback removido - não mostra mais "Acertou!"
+            }
+            
+            // 4. IMAGEM DA RESPOSTA (se houver e se a resposta foi revelada)
+            if (answerImagePart && showingAnswer) {
+                html += '<div class="question-image"><img src="' + answerImagePart.content + '" alt="Imagem da resposta"></div>';
+            }
+            
+            questionCard.innerHTML = html;
+            
+            // 5. FONTES - Renderiza em elemento separado ACIMA da pergunta
+            const sourcesDisplay = document.getElementById('sourcesDisplay');
+            if (sourcesHtml && showingAnswer) {
+                sourcesDisplay.innerHTML = '<div class="question-text">' + sourcesHtml + '</div>';
+            } else {
+                sourcesDisplay.innerHTML = '';
+            }
+
+            // Aplica o tamanho de fonte configurado
+            setTimeout(() => {
+                updateQuestionFontSize();
+            }, 0);
+
+            // Botões
+            if (showingAnswer) {
+                if (hasAlternativesMode && selectedAlternative !== null) {
+                    // Modo alternativas - adiciona automaticamente ao histórico
+                    const parts = parseQuestion(questions[currentQuestion]);
+                    const alternativesPart = parts.find(p => p.type === 'alternatives');
+                    const correctIndex = alternativesPart.content.findIndex(alt => alt.isCorrect);
+                    const isCorrect = selectedAlternative === correctIndex;
+                    
+                    // Adiciona automaticamente ao histórico
+                    if (!questionHistories[currentQuestion]) {
+                        questionHistories[currentQuestion] = [];
+                    }
+                    questionHistories[currentQuestion].push(isCorrect ? '✅' : '❌');
+                    
+                    // Processa no sistema de repetição espaçada
+                    processAnswer(isCorrect);
+                    
+                    saveHistory();
+                    updateHistoryDisplay();
+                    
+                    // Botão só para próxima pergunta
+                    answerButtons.innerHTML = '';
+                    buttonContainer.innerHTML = `
+                        <button onclick="nextQuestion()">
+                            Próximo
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="m9 18 6-6-6-6"/>
+                            </svg>
+                        </button>
+                    `;
+                } else {
+                    // Modo sem alternativas - botões manuais
+                    answerButtons.innerHTML = `
+                        <div class="answer-buttons">
+                            <button class="emoji-btn correct" onclick="addToHistory('✅')" title="Acertei">
+                                ✅
+                            </button>
+                            <button class="emoji-btn wrong" onclick="addToHistory('❌')" title="Errei">
+                                ❌
+                            </button>
+                        </div>
+                    `;
+                    buttonContainer.innerHTML = '';
+                }
+            } else {
+                answerButtons.innerHTML = '';
+                buttonContainer.innerHTML = `
+                    <button onclick="revealAnswer()">
+                        Ver Resposta
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m9 18 6-6-6-6"/>
+                        </svg>
+                    </button>
+                `;
+            }
+            
+            // Scroll instantâneo (sem animação) para manter a pergunta sempre na mesma posição
+            setTimeout(() => {
+                const questionCard = document.getElementById('questionCard');
+                if (questionCard) {
+                    const rect = questionCard.getBoundingClientRect();
+                    const questionBottom = rect.bottom;
+                    const targetPosition = window.pageYOffset + questionBottom - window.innerHeight + 120;
+                    window.scrollTo({ top: targetPosition, behavior: 'instant' });
+                }
+            }, 10);
+        }
+
+        function revealAnswer() {
+            // Se tem alternativas mas não selecionou nenhuma
+            if (hasAlternativesMode && selectedAlternative === null) {
+                alert('Por favor, selecione uma alternativa antes de ver a resposta!');
+                return;
+            }
+            
+            showingAnswer = true;
+            displayQuestion();
+            
+            // Scroll instantâneo (sem animação) para manter a pergunta na mesma posição
+            setTimeout(() => {
+                const questionCard = document.getElementById('questionCard');
+                if (questionCard) {
+                    const rect = questionCard.getBoundingClientRect();
+                    const questionBottom = rect.bottom;
+                    const targetPosition = window.pageYOffset + questionBottom - window.innerHeight + 120;
+                    window.scrollTo({ top: targetPosition, behavior: 'instant' });
+                }
+            }, 10);
+        }
+
+        function nextQuestion() {
+            // Pega próxima pergunta da fila
+            const nextQuestionIndex = getNextQuestion();
+            
+            if (nextQuestionIndex === null) {
+                // Não tem mais perguntas nas filas
+                // Verifica se realmente terminou tudo
+                if (hasFinishedAllQuestions()) {
+                    // Terminou de verdade - mostra tela de conclusão
+                    currentQuestion = questions.length; // Força mostrar tela de conclusão
+                    displayQuestion();
+                } else {
+                    // Filas vazias mas ainda não acertou tudo
+                    // Isso não deveria acontecer, mas vamos resetar as filas
+                    console.warn('⚠️ Filas vazias mas ainda não terminou! Reiniciando...');
+                    initializeQuestionQueue();
+                    const newNext = getNextQuestion();
+                    if (newNext !== null) {
+                        currentQuestion = newNext;
+                    }
+                    showingAnswer = false;
+                    selectedAlternative = null;
+                    hasAlternativesMode = false;
+                    cachedQuestionParts = null; // Limpa o cache
+                    displayQuestion();
+                }
+                return;
+            }
+            
+            currentQuestion = nextQuestionIndex;
+            showingAnswer = false;
+            selectedAlternative = null;
+            hasAlternativesMode = false;
+            cachedQuestionParts = null; // Limpa o cache ao mudar de pergunta
+            displayQuestion();
+            
+            // Scroll instantâneo (sem animação) para manter a pergunta na mesma posição
+            setTimeout(() => {
+                const questionCard = document.getElementById('questionCard');
+                if (questionCard) {
+                    const rect = questionCard.getBoundingClientRect();
+                    const questionBottom = rect.bottom;
+                    const targetPosition = window.pageYOffset + questionBottom - window.innerHeight + 120;
+                    window.scrollTo({ top: targetPosition, behavior: 'instant' });
+                }
+            }, 10);
+        }
+
+        function restart() {
+            // Reinicia o sistema de filas
+            initializeQuestionQueue();
+            
+            // Pega primeira pergunta
+            currentQuestion = getNextQuestion();
+            if (currentQuestion === null) currentQuestion = 0;
+            
+            showingAnswer = false;
+            selectedAlternative = null;
+            hasAlternativesMode = false;
+            cachedQuestionParts = null; // Limpa o cache ao reiniciar
+            displayQuestion();
+        }
+
+        function deleteCurrentQuestion() {
+            if (questions.length === 0) {
+                alert('Não há perguntas para excluir!');
+                return;
+            }
+
+            const confirmDelete = confirm('Tem certeza que deseja excluir esta pergunta?\n\nEsta ação não pode ser desfeita.');
+            
+            if (!confirmDelete) {
+                return;
+            }
+
+            // Remove a pergunta do array
+            questions.splice(currentQuestion, 1);
+            
+            // Remove o histórico da pergunta
+            delete questionHistories[currentQuestion];
+            
+            // Reorganiza os índices do histórico e das filas
+            const newHistories = {};
+            Object.keys(questionHistories).forEach(key => {
+                const index = parseInt(key);
+                if (index < currentQuestion) {
+                    newHistories[index] = questionHistories[index];
+                } else if (index > currentQuestion) {
+                    newHistories[index - 1] = questionHistories[index];
+                }
+            });
+            questionHistories = newHistories;
+            
+            // Atualiza as filas removendo e ajustando índices
+            questionQueue = questionQueue.filter(i => i !== currentQuestion).map(i => i > currentQuestion ? i - 1 : i);
+            reviewQueue = reviewQueue.filter(i => i !== currentQuestion).map(i => i > currentQuestion ? i - 1 : i);
+            
+            // Atualiza o set de perguntas respondidas
+            const newAnsweredQuestions = new Set();
+            answeredQuestions.forEach(i => {
+                if (i !== currentQuestion) {
+                    newAnsweredQuestions.add(i > currentQuestion ? i - 1 : i);
+                }
+            });
+            answeredQuestions = newAnsweredQuestions;
+            
+            // localStorage removido - perguntas deletadas apenas da memória
+            // Use exportar backup para salvar permanentemente
+            
+            // Reset do estado
+            showingAnswer = false;
+            selectedAlternative = null;
+            hasAlternativesMode = false;
+            cachedQuestionParts = null; // Limpa o cache
+            
+            // Atualiza a exibição
+            if (questions.length === 0) {
+                alert('Todas as perguntas foram excluídas! Adicione novas perguntas para continuar.');
+                displayQuestion();
+            } else {
+                // Pega próxima pergunta da fila
+                const nextQuestionIndex = getNextQuestion();
+                if (nextQuestionIndex !== null) {
+                    currentQuestion = nextQuestionIndex;
+                } else {
+                    currentQuestion = 0;
+                }
+                displayQuestion();
+            }
+        }
+
+        let editingQuestionIndex = null; // Variável global para guardar qual pergunta está sendo editada
+
+        function editCurrentQuestion() {
+            if (questions.length === 0) {
+                alert('Não há perguntas para editar!');
+                return;
+            }
+
+            // Salva qual pergunta está sendo editada
+            editingQuestionIndex = currentQuestion;
+            
+            // Pega a pergunta ORIGINAL COMPLETA (sem processamento)
+            const fullQuestion = questions[editingQuestionIndex];
+            
+            console.log('=== EDITANDO PERGUNTA ===');
+            console.log('Índice:', editingQuestionIndex);
+            console.log('Conteúdo COMPLETO:', fullQuestion);
+            
+            // Extrai imagens primeiro
+            let imageBase64 = null;
+            let answerImageBase64 = null;
+            let questionWithoutImages = fullQuestion;
+            
+            // Remove e guarda a imagem da pergunta
+            const imageMatch = fullQuestion.match(/\[IMAGE\](.*?)(?=\n|$)/);
+            if (imageMatch) {
+                imageBase64 = imageMatch[1];
+                questionWithoutImages = questionWithoutImages.replace(/\[IMAGE\].*?(?=\n|$)/, '').trim();
+            }
+            
+            // Remove e guarda a imagem da resposta
+            const answerImageMatch = fullQuestion.match(/\[ANSWER_IMAGE\](.*?)(?=\n|$)/);
+            if (answerImageMatch) {
+                answerImageBase64 = answerImageMatch[1];
+                questionWithoutImages = questionWithoutImages.replace(/\[ANSWER_IMAGE\].*?(?=\n|$)/, '').trim();
+            }
+            
+            // Agora processa o texto sem as imagens
+            const lines = questionWithoutImages.split('\n');
+            let questionText = '';
+            let altA = '', altB = '', altC = '', altD = '';
+            let correctAnswer = '';
+            let hasAlts = false;
+
+            // Processa as linhas
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                if (!line) continue; // Pula linhas vazias
+                
+                // Detecta alternativas
+                if (line.match(/^[A-D]\)/)) {
+                    hasAlts = true;
+                    const letter = line.charAt(0);
+                    let content = line.substring(2).trim();
+                    
+                    // Verifica se é a resposta correta
+                    if (content.includes('[CORRETA]')) {
+                        correctAnswer = letter;
+                        content = content.replace('[CORRETA]', '').trim();
+                    }
+                    
+                    if (letter === 'A') altA = content;
+                    else if (letter === 'B') altB = content;
+                    else if (letter === 'C') altC = content;
+                    else if (letter === 'D') altD = content;
+                } else {
+                    // Texto da pergunta (mantém tudo, incluindo aspas)
+                    if (questionText) questionText += '\n';
+                    questionText += line;
+                }
+            }
+
+            console.log('Texto extraído:', questionText);
+            console.log('Alternativas:', {altA, altB, altC, altD});
+            console.log('Correta:', correctAnswer);
+
+            // Abre o modal de adicionar pergunta
+            openAddQuestionModal();
+            
+            // Preenche os campos com os dados da pergunta
+            document.getElementById('newQuestionText').value = questionText;
+            
+            // Se tem alternativas, expande a seção e preenche
+            if (hasAlts) {
+                const alternativesSection = document.getElementById('alternativesSection');
+                
+                if (alternativesSection.style.display === 'none') {
+                    toggleAlternatives();
+                }
+                
+                document.getElementById('altA').value = altA;
+                document.getElementById('altB').value = altB;
+                document.getElementById('altC').value = altC;
+                document.getElementById('altD').value = altD;
+                
+                // Marca a alternativa correta
+                if (correctAnswer) {
+                    const radio = document.querySelector(`input[name="correctAnswer"][value="${correctAnswer}"]`);
+                    if (radio) radio.checked = true;
+                }
+            }
+            
+            // Preenche as imagens se houver
+            if (imageBase64) {
+                uploadedImageBase64 = imageBase64;
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = `
+                    <div style="position: relative; display: inline-block;">
+                        <img src="${imageBase64}" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid #ddd;">
+                        <button onclick="removeImage()" style="position: absolute; top: 5px; right: 5px; background: red; color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; font-weight: bold;">×</button>
+                    </div>
+                `;
+            }
+            
+            if (answerImageBase64) {
+                uploadedAnswerImageBase64 = answerImageBase64;
+                const preview = document.getElementById('answerImagePreview');
+                preview.innerHTML = `
+                    <div style="position: relative; display: inline-block;">
+                        <img src="${answerImageBase64}" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid #ddd;">
+                        <button onclick="removeAnswerImage()" style="position: absolute; top: 5px; right: 5px; background: red; color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; font-weight: bold;">×</button>
+                    </div>
+                `;
+            }
+            
+            // NÃO precisa modificar o botão - saveNewQuestion detecta automaticamente o modo edição
+            // Apenas muda o texto visual do botão e título
+            const saveButton = document.querySelector('.add-question-modal .save-question-btn');
+            saveButton.textContent = '💾 Salvar Edição';
+            
+            const modalTitle = document.querySelector('.add-question-modal h2');
+            modalTitle.textContent = '✏️ Editar Pergunta #' + (editingQuestionIndex + 1);
+        }
+
+        function saveEditedQuestion(questionIndex) {
+            console.log('=== SALVANDO EDIÇÃO DA PERGUNTA ===');
+            console.log('Índice da pergunta sendo editada:', questionIndex);
+            console.log('Pergunta ANTES da edição:', questions[questionIndex]);
+            
+            const questionText = document.getElementById('newQuestionText').value.trim();
+            
+            if (!questionText) {
+                alert('Por favor, digite uma pergunta!');
+                return;
+            }
+
+            // Verifica se tem alternativas
+            const altA = document.getElementById('altA').value.trim();
+            const altB = document.getElementById('altB').value.trim();
+            const altC = document.getElementById('altC').value.trim();
+            const altD = document.getElementById('altD').value.trim();
+
+            const hasAlternatives = altA || altB || altC || altD;
+            console.log('Tem alternativas?', hasAlternatives);
+
+            let fullQuestion = questionText;
+
+            if (hasAlternatives) {
+                const correctAnswer = document.querySelector('input[name="correctAnswer"]:checked');
+                
+                if (!correctAnswer) {
+                    alert('Por favor, marque qual alternativa é a correta!');
+                    return;
+                }
+
+                const correctLetter = correctAnswer.value;
+                console.log('Alternativa correta:', correctLetter);
+                
+                fullQuestion += '\n';
+                if (altA) fullQuestion += '\nA) ' + altA + (correctLetter === 'A' ? ' [CORRETA]' : '');
+                if (altB) fullQuestion += '\nB) ' + altB + (correctLetter === 'B' ? ' [CORRETA]' : '');
+                if (altC) fullQuestion += '\nC) ' + altC + (correctLetter === 'C' ? ' [CORRETA]' : '');
+                if (altD) fullQuestion += '\nD) ' + altD + (correctLetter === 'D' ? ' [CORRETA]' : '');
+            } else {
+                if (!questionText.includes('"')) {
+                    alert('Para perguntas sem alternativas, use aspas "" para marcar a resposta!\n\nExemplo: A capital do Brasil é "Brasília"');
+                    return;
+                }
+            }
+
+            // Adiciona imagens
+            if (uploadedImageBase64) {
+                console.log('Adicionando imagem da pergunta');
+                fullQuestion += '\n[IMAGE]' + uploadedImageBase64;
+            }
+
+            if (uploadedAnswerImageBase64) {
+                console.log('Adicionando imagem da resposta');
+                fullQuestion += '\n[ANSWER_IMAGE]' + uploadedAnswerImageBase64;
+            }
+
+            console.log('Pergunta DEPOIS da edição (nova):', fullQuestion);
+            
+            // Substitui a pergunta antiga pela editada
+            questions[questionIndex] = fullQuestion;
+            
+            console.log('=== VERIFICAÇÃO PÓS-EDIÇÃO ===');
+            console.log('Pergunta ANTES da edição (deveria estar na memória):', 'N/A - já foi substituída');
+            console.log('Pergunta DEPOIS da edição:', questions[questionIndex]);
+            console.log('Verificando se realmente mudou...');
+            console.log('Primeiros 100 caracteres:', questions[questionIndex].substring(0, 100));
+            console.log('Total de perguntas:', questions.length);
+            console.log('Índice editado:', questionIndex);
+            console.log('Índice atual na tela:', currentQuestion);
+            console.log('===========================');
+
+            // IMPORTANTE: Reset completo do estado ANTES de fechar o modal
+            showingAnswer = false;
+            selectedAlternative = null;
+            hasAlternativesMode = false;
+            cachedQuestionParts = null; // Limpa o cache
+
+            // Fecha o modal (que agora limpa e reseta tudo automaticamente)
+            closeAddQuestionModal();
+
+            // FORÇA re-parse da pergunta editada
+            if (currentQuestion === questionIndex) {
+                console.log('>>> A pergunta editada é a que está na tela, forçando atualização total...');
+                // Força mudança de pergunta e volta para forçar re-render
+                const temp = currentQuestion;
+                currentQuestion = -1; // Força invalidação
+                currentQuestion = temp; // Volta
+            }
+            
+            // Atualiza a exibição
+            displayQuestion();
+
+            alert('Pergunta editada com sucesso!\n\nÍndice editado: ' + questionIndex + '\nTotal: ' + questions.length + '\n\n✅ Verifique o console (F12) para debug\n\nFaça backup para salvar as alterações!');
+        }
+
+        // Inicializa o app
+        loadHistory();
+        // loadQuestions() foi removida - app inicia vazio, use importar backup
+        initializeQuestionQueue();
+        
+        // Pega primeira pergunta da fila
+        if (questions.length > 0) {
+            currentQuestion = getNextQuestion();
+            if (currentQuestion === null) currentQuestion = 0;
+        }
+        
+        displayQuestion();
+
+        // Backup automático ao sair do navegador
+        // Função para criar backup acidental ao atualizar a página
+        window.addEventListener('beforeunload', function(e) {
+            if (questions.length > 0) {
+                const backup = {
+                    questions: questions,
+                    questionHistories: questionHistories,
+                    version: '1.0',
+                    exportDate: new Date().toISOString()
+                };
+
+                const dataStr = JSON.stringify(backup, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                
+                // Formatar data como DD-MM-YYYY e hora como HH-MM-SS
+                const now = new Date();
+                const day = String(now.getDate()).padStart(2, '0');
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const year = now.getFullYear();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                const dateFormatted = `${day}-${month}-${year}`;
+                const timeFormatted = `${hours}-${minutes}-${seconds}`;
+                
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `backup_acidental-${dateFormatted}_${timeFormatted}.json`;
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }
+        });
+
+        // Funções do modal de adicionar pergunta
+        function openAddQuestionModal() {
+            // Reseta o shift ao abrir o modal
+            shiftActive = false;
+            if (document.getElementById('shiftKey')) {
+                document.getElementById('shiftKey').classList.remove('shift-active');
+            }
+            
+            // Esconde o teclado virtual
+            if (document.getElementById('virtualKeyboardContainer')) {
+                document.getElementById('virtualKeyboardContainer').classList.remove('show');
+            }
+            
+            // Reseta o texto do botão do teclado
+            if (document.getElementById('toggleKeyboardBtn')) {
+                document.getElementById('toggleKeyboardBtn').textContent = '⌨️ Abrir Teclado';
+            }
+
+            document.getElementById('addQuestionModal').classList.add('active');
+            document.getElementById('newQuestionText').value = '';
+            document.getElementById('altA').value = '';
+            document.getElementById('altB').value = '';
+            document.getElementById('altC').value = '';
+            document.getElementById('altD').value = '';
+            
+            // Desmarca todos os radio buttons
+            document.querySelectorAll('input[name="correctAnswer"]').forEach(radio => {
+                radio.checked = false;
+            });
+            
+            // Limpa imagem
+            uploadedImageBase64 = null;
+            document.getElementById('imagePreview').innerHTML = '';
+            document.getElementById('imageUpload').value = '';
+            
+            // Limpa imagem da resposta
+            uploadedAnswerImageBase64 = null;
+            document.getElementById('answerImagePreview').innerHTML = '';
+            document.getElementById('answerImageUpload').value = '';
+            
+            document.getElementById('alternativesSection').style.display = 'none';
+            document.getElementById('toggleAlternativesText').textContent = '+ Adicionar Alternativas (A, B, C, D)';
+            
+            // Adiciona listener específico no textarea para permitir quebras de linha
+            const textarea = document.getElementById('newQuestionText');
+            const textareaEnterHandler = function(e) {
+                if (e.key === 'Enter') {
+                    // Impede que o evento suba e acione qualquer coisa fora do textarea
+                    e.stopImmediatePropagation();
+                    // Permite o comportamento padrão (quebra de linha no textarea)
+                }
+            };
+            
+            // Remove listener anterior se existir
+            textarea.removeEventListener('keydown', textareaEnterHandler);
+            // Adiciona novo listener com captura
+            textarea.addEventListener('keydown', textareaEnterHandler, true);
+            
+            // Bloqueia completamente o Enter no modal (para todos os outros elementos)
+            const modal = document.getElementById('addQuestionModal');
+            const handleEnter = function(e) {
+                if (e.key === 'Enter') {
+                    // Se for no textarea, não faz nada (já tratado acima)
+                    if (e.target.id === 'newQuestionText') {
+                        return;
+                    }
+                    // Para qualquer outro elemento, bloqueia tudo
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            };
+            
+            // Remove listener anterior se existir
+            modal.removeEventListener('keydown', handleEnter);
+            // Adiciona novo listener
+            modal.addEventListener('keydown', handleEnter, true);
+            
+            // Inicializa o teclado virtual
+            initVirtualKeyboard();
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Verifica se é uma imagem
+            if (!file.type.startsWith('image/')) {
+                alert('Por favor, selecione um arquivo de imagem válido!');
+                return;
+            }
+
+            // Converte para base64
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImageBase64 = e.target.result;
+                
+                // Mostra preview
+                document.getElementById('imagePreview').innerHTML = `
+                    <img src="${uploadedImageBase64}" alt="Preview">
+                    <br>
+                    <button type="button" class="remove-image-btn" onclick="removeImage()">Remover Imagem</button>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage() {
+            uploadedImageBase64 = null;
+            document.getElementById('imagePreview').innerHTML = '';
+            document.getElementById('imageUpload').value = '';
+        }
+
+        function handleAnswerImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Verifica se é uma imagem
+            if (!file.type.startsWith('image/')) {
+                alert('Por favor, selecione um arquivo de imagem válido!');
+                return;
+            }
+
+            // Converte para base64
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedAnswerImageBase64 = e.target.result;
+                
+                // Mostra preview
+                document.getElementById('answerImagePreview').innerHTML = `
+                    <img src="${uploadedAnswerImageBase64}" alt="Preview">
+                    <br>
+                    <button type="button" class="remove-image-btn" onclick="removeAnswerImage()">Remover Imagem</button>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeAnswerImage() {
+            uploadedAnswerImageBase64 = null;
+            document.getElementById('answerImagePreview').innerHTML = '';
+            document.getElementById('answerImageUpload').value = '';
+        }
+
+        function insertQuotesWithEquals() {
+            const textarea = document.getElementById('newQuestionText');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            
+            // Insere  = " " na posição do cursor (com espaço antes do =)
+            const newText = text.substring(0, start) + ' = " "' + text.substring(end);
+            textarea.value = newText;
+            
+            // Posiciona o cursor entre as aspas (após o espaço, = e espaço)
+            const cursorPosition = start + 4;
+            textarea.focus();
+            textarea.setSelectionRange(cursorPosition, cursorPosition);
+        }
+
+        function insertQuotesOnly() {
+            const textarea = document.getElementById('newQuestionText');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            
+            // Insere  " " na posição do cursor (com espaço antes)
+            const newText = text.substring(0, start) + ' " "' + text.substring(end);
+            textarea.value = newText;
+            
+            // Posiciona o cursor entre as aspas (após o espaço)
+            const cursorPosition = start + 2;
+            textarea.focus();
+            textarea.setSelectionRange(cursorPosition, cursorPosition);
+        }
+
+        function insertSingleQuote() {
+            const textarea = document.getElementById('newQuestionText');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            
+            // Insere apenas uma aspa (") na posição do cursor
+            const newText = text.substring(0, start) + '"' + text.substring(end);
+            textarea.value = newText;
+            
+            // Posiciona o cursor após a aspa
+            const cursorPosition = start + 1;
+            textarea.focus();
+            textarea.setSelectionRange(cursorPosition, cursorPosition);
+        }
+
+        function wrapCurrentWordWithQuotes() {
+            const textarea = document.getElementById('newQuestionText');
+            const start = textarea.selectionStart;
+            const text = textarea.value;
+            
+            // Encontra o início da palavra atual (volta até encontrar um espaço ou início do texto)
+            let wordStart = start;
+            while (wordStart > 0 && text[wordStart - 1] !== ' ' && text[wordStart - 1] !== '\n') {
+                wordStart--;
+            }
+            
+            // Encontra o final da palavra atual (avança até encontrar um espaço ou final do texto)
+            let wordEnd = start;
+            while (wordEnd < text.length && text[wordEnd] !== ' ' && text[wordEnd] !== '\n') {
+                wordEnd++;
+            }
+            
+            // Se não há palavra (cursor em espaço vazio), não faz nada
+            if (wordStart === wordEnd) {
+                return;
+            }
+            
+            // Adiciona aspas no começo e no final da palavra
+            const newText = text.substring(0, wordStart) + '"' + text.substring(wordStart, wordEnd) + '"' + text.substring(wordEnd);
+            textarea.value = newText;
+            
+            // Posiciona o cursor após a segunda aspa
+            const cursorPosition = wordEnd + 2;
+            textarea.focus();
+            textarea.setSelectionRange(cursorPosition, cursorPosition);
+        }
+
+        function goToEndOfLineAndSpace() {
+            const textarea = document.getElementById('newQuestionText');
+            const start = textarea.selectionStart;
+            const text = textarea.value;
+            
+            // Encontra o final da linha atual
+            let endOfLine = text.indexOf('\n', start);
+            
+            // Se não encontrou quebra de linha, vai para o final do texto
+            if (endOfLine === -1) {
+                endOfLine = text.length;
+            }
+            
+            // Adiciona 2 enters e aspas duplas com cursor entre elas
+            const newText = text.substring(0, endOfLine) + '\n\n" "' + text.substring(endOfLine);
+            textarea.value = newText;
+            
+            // Posiciona o cursor entre as aspas (após os 2 enters e a primeira aspa)
+            const cursorPosition = endOfLine + 3; // +2 para os enters, +1 para a primeira aspa
+            textarea.focus();
+            textarea.setSelectionRange(cursorPosition, cursorPosition);
+        }
+
+        // ============================================
+        // FUNÇÕES DO TECLADO VIRTUAL
+        // ============================================
+        
+        function toggleVirtualKeyboard() {
+            const keyboardContainer = document.getElementById('virtualKeyboardContainer');
+            const toggleBtn = document.getElementById('toggleKeyboardBtn');
+            const textarea = document.getElementById('newQuestionText');
+            
+            keyboardContainer.classList.toggle('show');
+            
+            // Atualiza o texto do botão e mantém o foco no textarea
+            if (keyboardContainer.classList.contains('show')) {
+                toggleBtn.textContent = '⌨️ Fechar Teclado';
+                // Bloqueia o teclado nativo
+                textarea.setAttribute('readonly', 'readonly');
+                // Garante que o cursor fique no textarea
+                setTimeout(() => {
+                    textarea.focus();
+                    // Move o cursor para o final do texto
+                    textarea.selectionStart = textarea.value.length;
+                    textarea.selectionEnd = textarea.value.length;
+                }, 100);
+            } else {
+                toggleBtn.textContent = '⌨️ Abrir Teclado';
+                // Libera o teclado nativo
+                textarea.removeAttribute('readonly');
+            }
+        }
+        
+        function initVirtualKeyboard() {
+            const textDisplay = document.getElementById('newQuestionText');
+            if (!textDisplay) return;
+            
+            const keys = document.querySelectorAll('.key[data-key]');
+            const shiftKey = document.getElementById('shiftKey');
+            const backspaceKey = document.getElementById('backspaceKey');
+            const enterKey = document.getElementById('enterKey');
+            
+            if (keys.length === 0) return; // Se não há teclas, não continua
+
+            // Função para inserir texto na posição do cursor
+            function insertText(text) {
+                const start = textDisplay.selectionStart;
+                const end = textDisplay.selectionEnd;
+                const currentText = textDisplay.value;
+                
+                textDisplay.value = currentText.substring(0, start) + text + currentText.substring(end);
+                
+                // Move o cursor para depois do texto inserido
+                const newPosition = start + text.length;
+                textDisplay.selectionStart = newPosition;
+                textDisplay.selectionEnd = newPosition;
+                textDisplay.focus();
+            }
+
+            // Remove todos os listeners antigos primeiro (clonando e substituindo os elementos)
+            keys.forEach(key => {
+                const newKey = key.cloneNode(true);
+                key.parentNode.replaceChild(newKey, key);
+            });
+            
+            // Busca novamente as teclas após a substituição
+            const freshKeys = document.querySelectorAll('.key[data-key]');
+            const freshShiftKey = document.getElementById('shiftKey');
+            const freshBackspaceKey = document.getElementById('backspaceKey');
+            const freshEnterKey = document.getElementById('enterKey');
+
+            // Teclas normais
+            freshKeys.forEach(key => {
+                key.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    let char = key.getAttribute('data-key');
+                    
+                    if (shiftActive && char.match(/[a-z]/)) {
+                        char = char.toUpperCase();
+                        shiftActive = false;
+                        if (freshShiftKey) freshShiftKey.classList.remove('shift-active');
+                    } else if (!shiftActive && char.match(/[A-Z]/)) {
+                        char = char.toLowerCase();
+                    }
+                    
+                    insertText(char);
+                });
+            });
+
+            // Tecla Shift
+            if (freshShiftKey) {
+                freshShiftKey.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    shiftActive = !shiftActive;
+                    freshShiftKey.classList.toggle('shift-active');
+                });
+            }
+
+            // Tecla Backspace
+            if (freshBackspaceKey) {
+                freshBackspaceKey.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const start = textDisplay.selectionStart;
+                    const end = textDisplay.selectionEnd;
+                    
+                    if (start !== end) {
+                        // Se há texto selecionado, remove a seleção
+                        textDisplay.value = textDisplay.value.substring(0, start) + textDisplay.value.substring(end);
+                        textDisplay.selectionStart = start;
+                        textDisplay.selectionEnd = start;
+                    } else if (start > 0) {
+                        // Remove o caractere antes do cursor
+                        textDisplay.value = textDisplay.value.substring(0, start - 1) + textDisplay.value.substring(start);
+                        textDisplay.selectionStart = start - 1;
+                        textDisplay.selectionEnd = start - 1;
+                    }
+                    textDisplay.focus();
+                });
+            }
+
+            // Tecla Enter
+            if (freshEnterKey) {
+                freshEnterKey.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    insertText('\n');
+                });
+            }
+
+            // Desativa o shift ao digitar um número ou símbolo
+            freshKeys.forEach(key => {
+                const char = key.getAttribute('data-key');
+                if (char && !char.match(/[a-zA-Z]/)) {
+                    key.addEventListener('click', () => {
+                        if (shiftActive) {
+                            shiftActive = false;
+                            if (freshShiftKey) freshShiftKey.classList.remove('shift-active');
+                        }
+                    });
+                }
+            });
+        }
+
+        function closeAddQuestionModal() {
+            document.getElementById('addQuestionModal').classList.remove('active');
+            if (document.getElementById('virtualKeyboardContainer')) {
+                document.getElementById('virtualKeyboardContainer').classList.remove('show');
+            }
+            
+            // Limpa a variável de edição
+            editingQuestionIndex = null;
+            
+            // Limpa todos os campos do formulário
+            document.getElementById('newQuestionText').value = '';
+            document.getElementById('altA').value = '';
+            document.getElementById('altB').value = '';
+            document.getElementById('altC').value = '';
+            document.getElementById('altD').value = '';
+            
+            // Desmarca todos os radio buttons
+            const radios = document.querySelectorAll('input[name="correctAnswer"]');
+            radios.forEach(radio => radio.checked = false);
+            
+            // Limpa as imagens
+            uploadedImageBase64 = null;
+            uploadedAnswerImageBase64 = null;
+            document.getElementById('imagePreview').innerHTML = '';
+            document.getElementById('answerImagePreview').innerHTML = '';
+            document.getElementById('imageUpload').value = '';
+            document.getElementById('answerImageUpload').value = '';
+            
+            // Fecha a seção de alternativas se estiver aberta
+            const alternativesSection = document.getElementById('alternativesSection');
+            if (alternativesSection.style.display !== 'none') {
+                toggleAlternatives();
+            }
+            
+            // Reseta o texto do botão e título para o modo normal de adicionar
+            const saveButton = document.querySelector('.add-question-modal .save-question-btn');
+            if (saveButton) {
+                saveButton.textContent = '💾 Salvar Pergunta';
+            }
+            
+            const modalTitle = document.querySelector('.add-question-modal h2');
+            if (modalTitle) {
+                modalTitle.textContent = '➕ Adicionar Nova Pergunta';
+            }
+        }
+
+        function toggleAlternatives() {
+            const section = document.getElementById('alternativesSection');
+            const toggleText = document.getElementById('toggleAlternativesText');
+            
+            if (section.style.display === 'none') {
+                section.style.display = 'block';
+                toggleText.textContent = '- Remover Alternativas';
+            } else {
+                section.style.display = 'none';
+                toggleText.textContent = '+ Adicionar Alternativas (A, B, C, D)';
+            }
+        }
+
+        function saveNewQuestion() {
+            // IMPORTANTE: Verifica se está no modo edição
+            if (editingQuestionIndex !== null) {
+                console.log('🔄 Redirecionando para saveEditedQuestion - modo edição ativo');
+                saveEditedQuestion(editingQuestionIndex);
+                return;
+            }
+            
+            console.log('=== INICIANDO SALVAMENTO DE PERGUNTA NOVA ===');
+            const questionText = document.getElementById('newQuestionText').value.trim();
+            console.log('Texto da pergunta:', questionText);
+            
+            if (!questionText) {
+                alert('Por favor, digite uma pergunta!');
+                return;
+            }
+
+            // Verifica se tem alternativas
+            const altA = document.getElementById('altA').value.trim();
+            const altB = document.getElementById('altB').value.trim();
+            const altC = document.getElementById('altC').value.trim();
+            const altD = document.getElementById('altD').value.trim();
+
+            const hasAlternatives = altA || altB || altC || altD;
+            console.log('Tem alternativas?', hasAlternatives);
+            console.log('uploadedImageBase64:', uploadedImageBase64 ? 'SIM' : 'NÃO');
+            console.log('uploadedAnswerImageBase64:', uploadedAnswerImageBase64 ? 'SIM' : 'NÃO');
+
+            let fullQuestion = questionText;
+
+            if (hasAlternatives) {
+                console.log('MODO: Alternativas');
+                // Modo alternativas - verifica qual está marcada como correta
+                const correctAnswer = document.querySelector('input[name="correctAnswer"]:checked');
+                
+                if (!correctAnswer) {
+                    console.log('ERRO: Nenhuma alternativa marcada como correta');
+                    alert('Por favor, marque qual alternativa é a correta!');
+                    return;
+                }
+
+                const correctLetter = correctAnswer.value;
+                console.log('Alternativa correta:', correctLetter);
+                
+                // Monta a string com alternativas e marca a correta
+                fullQuestion += '\n';
+                if (altA) fullQuestion += '\nA) ' + altA + (correctLetter === 'A' ? ' [CORRETA]' : '');
+                if (altB) fullQuestion += '\nB) ' + altB + (correctLetter === 'B' ? ' [CORRETA]' : '');
+                if (altC) fullQuestion += '\nC) ' + altC + (correctLetter === 'C' ? ' [CORRETA]' : '');
+                if (altD) fullQuestion += '\nD) ' + altD + (correctLetter === 'D' ? ' [CORRETA]' : '');
+            } else {
+                console.log('MODO: Sem alternativas (deve ter aspas)');
+                // Modo sem alternativas - verifica se tem aspas para a resposta
+                if (!questionText.includes('"')) {
+                    console.log('ERRO: Pergunta sem alternativas precisa ter aspas');
+                    alert('Para perguntas sem alternativas, use aspas "" para marcar a resposta!\n\nExemplo: A capital do Brasil é "Brasília"');
+                    return;
+                }
+                console.log('OK: Pergunta tem aspas');
+            }
+
+            // Adiciona marcador de imagem da pergunta se houver
+            if (uploadedImageBase64) {
+                console.log('Adicionando imagem da pergunta, tamanho:', uploadedImageBase64.length);
+                fullQuestion += '\n[IMAGE]' + uploadedImageBase64;
+            } else {
+                console.log('Nenhuma imagem da pergunta para adicionar');
+            }
+
+            // Adiciona marcador de imagem da resposta se houver
+            if (uploadedAnswerImageBase64) {
+                console.log('Adicionando imagem da resposta, tamanho:', uploadedAnswerImageBase64.length);
+                fullQuestion += '\n[ANSWER_IMAGE]' + uploadedAnswerImageBase64;
+            } else {
+                console.log('Nenhuma imagem da resposta para adicionar');
+            }
+
+            console.log('Tamanho final da pergunta:', fullQuestion.length);
+
+            // Adiciona a pergunta
+            questions.push(fullQuestion);
+            console.log('Pergunta adicionada. Total agora:', questions.length);
+            
+            // Inicializa histórico vazio para a nova pergunta
+            questionHistories[questions.length - 1] = [];
+            
+            // Define a pergunta recém-adicionada como a próxima (importante para verificar se ficou certinha)
+            currentQuestion = questions.length - 1;
+            
+            // Adiciona a nova pergunta à fila (no final) para depois
+            questionQueue.push(questions.length - 1);
+            
+            // localStorage removido - use apenas backups manuais
+            console.log('Pergunta adicionada apenas na memória');
+
+            // Fecha o modal
+            closeAddQuestionModal();
+            console.log('Modal fechado');
+
+            // Atualiza a exibição para mostrar a pergunta nova
+            showingAnswer = false;
+            selectedAlternative = null;
+            hasAlternativesMode = false;
+            cachedQuestionParts = null; // Limpa o cache
+            displayQuestion();
+            console.log('Exibição atualizada');
+
+            // Mensagem de sucesso
+            alert('Pergunta adicionada com sucesso! Total de perguntas: ' + questions.length + '\n\nA pergunta será exibida agora para você verificar!');
+            console.log('=== FIM DO SALVAMENTO ===');
+        }
+
+        // Função loadQuestions removida - use apenas backups manuais
+        // O app agora inicia sempre vazio, sem dados do localStorage
+
+        // Função para exportar backup
+        async function exportBackup() {
+            const backup = {
+                questions: questions,
+                questionHistories: questionHistories,
+                version: '1.0',
+                exportDate: new Date().toISOString()
+            };
+
+            const dataStr = JSON.stringify(backup, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            // Formatar data como DD-MM-YYYY
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const dateFormatted = `${day}-${month}-${year}`;
+            const fileName = `backup-concurso-bb-${dateFormatted}.json`;
+            
+            // Tentar usar a File System Access API (Chrome Android 108+)
+            if ('showSaveFilePicker' in window) {
+                try {
+                    const options = {
+                        suggestedName: fileName,
+                        types: [{
+                            description: 'JSON Files',
+                            accept: { 'application/json': ['.json'] }
+                        }]
+                    };
+                    
+                    const handle = await window.showSaveFilePicker(options);
+                    const writable = await handle.createWritable();
+                    await writable.write(dataBlob);
+                    await writable.close();
+                    
+                    alert('Backup exportado com sucesso!\n\nTotal de perguntas: ' + questions.length);
+                    return;
+                } catch (err) {
+                    // Usuário cancelou ou erro - vamos usar fallback
+                    if (err.name !== 'AbortError') {
+                        console.log('Erro ao usar showSaveFilePicker:', err);
+                    }
+                }
+            }
+            
+            // Fallback para navegadores que não suportam ou se usuário cancelou
+            // Tenta usar Web Share API (disponível no Android)
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([dataBlob], 'test.json')] })) {
+                try {
+                    const file = new File([dataBlob], fileName, { type: 'application/json' });
+                    
+                    await navigator.share({
+                        files: [file],
+                        title: 'Exportar Backup',
+                        text: 'Arquivo de backup das perguntas do concurso'
+                    });
+                    
+                    alert('Arquivo compartilhado! Você pode salvá-lo na pasta desejada através do app de arquivos.\n\nTotal de perguntas: ' + questions.length);
+                    return;
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        console.log('Erro ao compartilhar:', err);
+                    }
+                }
+            }
+            
+            // Fallback final: download tradicional
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            alert('Backup exportado com sucesso!\n\nTotal de perguntas: ' + questions.length);
+        }
+
+        // Função moderna para importar backup (tenta File System Access API primeiro)
+        async function importBackupModern() {
+            // Tenta usar File System Access API (Chrome Android 108+)
+            if ('showOpenFilePicker' in window) {
+                try {
+                    const [fileHandle] = await window.showOpenFilePicker({
+                        types: [{
+                            description: 'JSON Files',
+                            accept: { 'application/json': ['.json'] }
+                        }],
+                        multiple: false,
+                        startIn: 'downloads' // Tenta abrir na pasta Downloads
+                    });
+                    
+                    const file = await fileHandle.getFile();
+                    await processImportFile(file);
+                    return;
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        console.log('Erro ao usar showOpenFilePicker:', err);
+                    } else {
+                        return; // Usuário cancelou
+                    }
+                }
+            }
+            
+            // Fallback: usa input file tradicional
+            document.getElementById('importFileInput').click();
+        }
+
+        // Função auxiliar para processar o arquivo de importação
+        async function processImportFile(file) {
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backup = JSON.parse(e.target.result);
+                    
+                    // Valida o backup
+                    if (!backup.questions || !Array.isArray(backup.questions)) {
+                        alert('Arquivo de backup inválido!');
+                        return;
+                    }
+
+                    const confirmImport = confirm(
+                        `Deseja importar este backup?\n\n` +
+                        `Perguntas no backup: ${backup.questions.length}\n` +
+                        `Perguntas atuais: ${questions.length}\n` +
+                        `Data do backup: ${backup.exportDate ? new Date(backup.exportDate).toLocaleDateString() : 'Desconhecida'}\n\n` +
+                        `ATENÇÃO: Isso substituirá TODAS as perguntas e histórico atuais!`
+                    );
+
+                    if (!confirmImport) {
+                        return;
+                    }
+
+                    // Importa os dados
+                    questions = backup.questions;
+                    questionHistories = backup.questionHistories || {};
+                    
+                    // Reinicia o estado
+                    answeredQuestions = new Set();
+                    questionQueue = [];
+                    reviewQueue = [];
+                    
+                    // Limpa variáveis de imagem
+                    uploadedImageBase64 = null;
+                    uploadedAnswerImageBase64 = null;
+                    
+                    // Limpa previews de imagem
+                    setTimeout(() => {
+                        if (document.getElementById('imagePreview')) {
+                            document.getElementById('imagePreview').innerHTML = '';
+                        }
+                        if (document.getElementById('answerImagePreview')) {
+                            document.getElementById('answerImagePreview').innerHTML = '';
+                        }
+                        if (document.getElementById('imageUpload')) {
+                            document.getElementById('imageUpload').value = '';
+                        }
+                        if (document.getElementById('answerImageUpload')) {
+                            document.getElementById('answerImageUpload').value = '';
+                        }
+                    }, 100);
+                    
+                    initializeQuestionQueue();
+                    
+                    // Reseta a questão atual
+                    currentQuestion = getNextQuestion();
+                    if (currentQuestion === null) currentQuestion = 0;
+                    
+                    showingAnswer = false;
+                    selectedAlternative = null;
+                    hasAlternativesMode = false;
+                    
+                    displayQuestion();
+                    
+                    alert('Backup importado com sucesso!\n\nTotal de perguntas: ' + questions.length);
+                    
+                } catch (error) {
+                    alert('Erro ao importar backup: ' + error.message);
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Função para importar backup (fallback tradicional)
+        function importBackup(event) {
+            const file = event.target.files[0];
+            processImportFile(file);
+            // Limpa o input file
+            event.target.value = '';
+        }
+
+        // Inicializa o teclado virtual quando o documento carrega
+        document.addEventListener('DOMContentLoaded', function() {
+            initVirtualKeyboard();
+        });
+    </script>
+</body>
+</html>
